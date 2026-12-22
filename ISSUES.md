@@ -54,10 +54,10 @@
 
 ---
 
-## Issue #5 — Spoken Phone & Fuzzy Date / 14-Day Window Parsers
+## Issue #11 — Spoken Phone & Fuzzy Date / 14-Day Window Parsers
 - **Phase:** 2
 - **Labels:** `backend`, `testing`
-- **Branch:** `feat/issue-5-parsers`
+- **Branch:** `feat/issue-11-parsers`
 - **Description:** Implement deterministic Python parsers for spoken phone phrases (`"double three, triple one"` → `"33111"`) and unclear/relative dates (`"next week"`, `"at 5"`, `"10/26"`), enforcing `[today, today + 14 days]` in `BOOKING_TIMEZONE`.
 - **Acceptance Criteria:**
   - [ ] Spoken phone parser handles `double`, `triple`, `oh`/`zero`, spaces, and rejects invalid lengths.
@@ -66,10 +66,10 @@
 
 ---
 
-## Issue #6 — Booking Service (Book, List, Reschedule, Cancel & Ownership)
+## Issue #5 — Booking Service (Book, List, Reschedule, Cancel & Ownership)
 - **Phase:** 2
 - **Labels:** `backend`, `database`, `testing`
-- **Branch:** `feat/issue-6-booking-core`
+- **Branch:** `feat/issue-5-booking-core`
 - **Description:** Implement `booking_service.py` with atomic DB transactions for `upsert_caller`, `get_free_slots`, `book_appointment`, `list_appointments`, `reschedule_appointment`, and `cancel_appointment`.
 - **Acceptance Criteria:**
   - [ ] Concurrent `book_appointment` calls for the same `slot_id`: exactly 1 succeeds, the other returns `SLOT_TAKEN` with alternative free slots.
@@ -79,10 +79,10 @@
 
 ---
 
-## Issue #7 — Python LiveKit Voice Agent & Blocking Tools
+## Issue #6 — Python LiveKit Voice Agent & Blocking Tools
 - **Phase:** 3
 - **Labels:** `agent`, `voice`, `backend`
-- **Branch:** `feat/issue-7-voice-agent`
+- **Branch:** `feat/issue-6-voice-agent`
 - **Description:** Build the full LiveKit voice agent with session-scoped `CallerSession` (`caller_id`, `identity_confirmed`), blocking tools (`submit_identity`, `confirm_identity`, `get_free_slots`, `book`, `list_appointments`, `reschedule`, `cancel`), masked phone logging, and live tool-event publishing over the LiveKit data channel.
 - **Acceptance Criteria:**
   - [ ] Agent asks for name + phone, reads back digit-by-digit, and requires confirmation before unlocking appointment tools.
@@ -92,10 +92,10 @@
 
 ---
 
-## Issue #8 — Next.js API Routes (`/api/token`, `/api/calls/[id]`, `/api/health`)
+## Issue #7 — Next.js API Routes (`/api/token`, `/api/calls/[id]`, `/api/health`)
 - **Phase:** 4
 - **Labels:** `frontend`, `api`
-- **Branch:** `feat/issue-8-nextjs-api`
+- **Branch:** `feat/issue-7-nextjs-api`
 - **Description:** Implement Next.js route handlers to mint LiveKit room tokens, create initial `calls` rows, and return persisted call summaries + DB-verified bookings + estimated cost.
 - **Acceptance Criteria:**
   - [ ] `POST /api/token` returns `{ token, serverUrl, roomName }` with server-side `LIVEKIT_API_KEY`/`LIVEKIT_API_SECRET`.
@@ -104,10 +104,10 @@
 
 ---
 
-## Issue #9 — Next.js Voice Call UI, Live Captions, Tool Feed & Summary Screen
+## Issue #8 — Next.js Voice Call UI, Live Captions, Tool Feed & Summary Screen
 - **Phase:** 4
 - **Labels:** `frontend`, `ui`
-- **Branch:** `feat/issue-9-nextjs-ui`
+- **Branch:** `feat/issue-8-nextjs-ui`
 - **Description:** Build the browser call experience: Join/Leave call, Mute/Unmute mic, Live Captions toggle, real-time Tool Activity panel, and End-of-Call Summary view.
 - **Acceptance Criteria:**
   - [ ] Caller can join/leave a call, mute/unmute mic, and toggle live captions on/off.
@@ -116,10 +116,10 @@
 
 ---
 
-## Issue #10 — Disconnect Handling, Summary Fallback & Cost Estimator
+## Issue #9 — Disconnect Handling, Summary Fallback & Cost Estimator
 - **Phase:** 5
 - **Labels:** `reliability`, `backend`
-- **Branch:** `feat/issue-10-resilience`
+- **Branch:** `feat/issue-9-resilience`
 - **Description:** Handle abrupt caller disconnects, tool failures, and summary LLM failures cleanly; compute estimated call cost from session duration / token usage.
 - **Acceptance Criteria:**
   - [ ] On `participant_disconnected` or session close, call record is finalized idempotently without corrupting saved bookings.
@@ -128,10 +128,10 @@
 
 ---
 
-## Issue #11 — README, Clean-Clone Docker Verification & Demo Recording
+## Issue #10 — README, Clean-Clone Docker Verification & Demo Recording
 - **Phase:** 6
 - **Labels:** `documentation`, `release`
-- **Branch:** `feat/issue-11-docs-release`
+- **Branch:** `feat/issue-10-docs-release`
 - **Description:** Write `README.md` (setup, architecture, design decisions, measured latency, limitations, future improvements), verify a clean-clone `docker compose up --build` + `pytest`, and record the 3–5 minute demo video.
 - **Acceptance Criteria:**
   - [ ] `README.md` covers all required assessment sections clearly.
