@@ -5,7 +5,7 @@
 | # | Issue / Task | Phase | Status | Branch / PR | Notes |
 |---|---|---|---|---|---|
 | 1 | Repo init, planning docs & `.env.example` | 0 | Done | `main` | [ISSUES.md](./ISSUES.md#issue-1--repo-initialization-planning-docs--env-template) |
-| 2 | Voice proof-of-concept (LiveKit + Gemini Live + 1 tool) | 0 | Todo | - | Decision gate for Gemini Live |
+| 2 | Voice proof-of-concept (LiveKit + Gemini Live + 1 tool) | 0 | Done | `feat/issue-2-voice-poc` | Verified Gemini 3.8 Live + `ping_slots` |
 | 3 | Dockerfiles, `docker-compose.yml` & GitHub Actions CI | 1 | Todo | - | Postgres 16 + CI pipeline |
 | 4 | PostgreSQL schema, Alembic migrations & sample slot seed | 2 | Todo | - | Partial unique index on `slot_id` |
 | 11 | Spoken phone & fuzzy date/14-day window parsers | 2 | Todo | - | Unit tests included |
