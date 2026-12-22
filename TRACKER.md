@@ -1,0 +1,17 @@
+# Project Tracker
+
+> **Workflow:** 1 Issue → 1 Branch (`feat/issue-<n>-slug`) → 1 PR (`Closes #n`) → CI Green → Merge to `main`.
+
+| # | Issue / Task | Phase | Status | Branch / PR | Notes |
+|---|---|---|---|---|---|
+| 1 | Repo init, planning docs & `.env.example` | 0 | Done | `main` | [ISSUES.md](./ISSUES.md#issue-1--repo-initialization-planning-docs--env-template) |
+| 2 | Voice proof-of-concept (LiveKit + Gemini Live + 1 tool) | 0 | Todo | - | Decision gate for Gemini Live |
+| 3 | Dockerfiles, `docker-compose.yml` & GitHub Actions CI | 1 | Todo | - | Postgres 16 + CI pipeline |
+| 4 | PostgreSQL schema, Alembic migrations & sample slot seed | 2 | Todo | - | Partial unique index on `slot_id` |
+| 5 | Spoken phone & fuzzy date/14-day window parsers | 2 | Todo | - | Unit tests included |
+| 6 | Booking service (book, list, reschedule, cancel, ownership) | 2 | Todo | - | Atomic transactions + concurrency tests |
+| 7 | Python LiveKit voice agent & blocking tools | 3 | Todo | - | Session-scoped identity + data events |
+| 8 | Next.js API routes (`/api/token`, `/api/calls/[id]`) | 4 | Todo | - | Token minting + summary fetch |
+| 9 | Next.js UI (call controls, captions, tool feed, summary) | 4 | Todo | - | LiveKit React components |
+| 10 | Disconnect handling, summary fallback & cost estimator | 5 | Todo | - | Resilient call close |
+| 11 | README, clean-clone Docker test & 3–5 min demo recording | 6 | Todo | - | Final submission |
