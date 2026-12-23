@@ -68,11 +68,11 @@ Open [http://localhost:3000](http://localhost:3000) and click **Join Call**.
 
 ---
 
-## Full-Stack Docker Compose
+## Full-Stack Docker Compose (One Command)
 ```bash
 docker compose up --build
 ```
-*(Run `cd backend && uv run alembic upgrade head && uv run python -m app.seed` once against the running Postgres container to initialize tables and 14-day sample slots.)*
+The `backend` container automatically waits for PostgreSQL to be healthy, runs `alembic upgrade head`, seeds the 14-day sample slots idempotently (`python -m app.seed`), and starts the LiveKit voice agent alongside the Next.js frontend at [http://localhost:3000](http://localhost:3000).
 
 ---
 

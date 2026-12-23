@@ -4,8 +4,25 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   useDataChannel,
   useLocalParticipant,
+  useMultibandTrackVolume,
   useTranscriptions,
+  useVoiceAssistant,
 } from "@livekit/components-react";
+
+import { cardClass } from "@/components/AppShell";
+import {
+  BotIcon,
+  ChatIcon,
+  CheckIcon,
+  CrossIcon,
+  HangUpIcon,
+  MicIcon,
+  MicOffIcon,
+  SpinnerIcon,
+  ToolsIcon,
+  UserIcon,
+  WaveIcon,
+} from "@/components/Icons";
 
 export type ToolEvent = {
   id: string;
@@ -15,10 +32,54 @@ export type ToolEvent = {
   timestamp: string;
 };
 
+const BAR_COUNT = 56;
+
+const statusStyles = {
+  running: { dot: "bg-amber-500", pill: "bg-amber-100 text-amber-800", Icon: SpinnerIcon },
+  succeeded: { dot: "bg-emerald-600", pill: "bg-emerald-100 text-emerald-800", Icon: CheckIcon },
+  failed: { dot: "bg-red-600", pill: "bg-red-100 text-red-700", Icon: CrossIcon },
+};
+
+const agentStateLabels: Record<string, string> = {
+  connecting: "Connecting",
+  initializing: "Starting agent",
+  listening: "Listening",
+  thinking: "Thinking",
+  speaking: "Agent speaking",
+  disconnected: "Agent offline",
+};
+
 function formatDuration(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+/** Bars follow the agent's real audio level and rest low when it is silent. */
+function Waveform() {
+  const { audioTrack } = useVoiceAssistant();
+  const volumes = useMultibandTrackVolume(audioTrack, {
+    bands: 14,
+    updateInterval: 60,
+  });
+
+  return (
+    <div aria-hidden="true" className="flex h-28 items-center justify-center gap-[5px] overflow-hidden">
+      {Array.from({ length: BAR_COUNT }, (_, i) => {
+        const envelope = Math.sin((Math.PI * (i + 1)) / (BAR_COUNT + 1));
+        const ripple = 0.45 + 0.55 * Math.abs(Math.sin(i * 1.3));
+        const level = volumes[i % 14] ?? 0;
+        const height = 6 + envelope * ripple * (16 + level * 90);
+        return (
+          <span
+            key={i}
+            className="w-1 shrink-0 rounded-full bg-brand transition-[height] duration-75"
+            style={{ height, opacity: 0.2 + envelope * 0.8 }}
+          />
+        );
+      })}
+    </div>
+  );
 }
 
 export function CallPanel({
@@ -29,11 +90,12 @@ export function CallPanel({
   onLeave: () => void;
 }) {
   const { localParticipant, isMicrophoneEnabled } = useLocalParticipant();
+  const { state } = useVoiceAssistant();
   const [captionsOn, setCaptionsOn] = useState(true);
   const [toolEvents, setToolEvents] = useState<ToolEvent[]>([]);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const transcriptions = useTranscriptions();
-  const captionsEndRef = useRef<HTMLDivElement>(null);
+  const captionsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -62,129 +124,156 @@ export function CallPanel({
 
   useDataChannel("tool_events", onToolMessage);
 
+  // Scroll only the captions box, never the whole page.
   useEffect(() => {
-    if (captionsOn) {
-      captionsEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [transcriptions.length, captionsOn]);
+    const box = captionsRef.current;
+    if (captionsOn && box) box.scrollTop = box.scrollHeight;
+  }, [transcriptions, captionsOn]);
 
   const toggleMute = async () => {
     await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
   };
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <div className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-emerald-600">
+    <div className="grid gap-4 lg:grid-cols-[1.68fr_1fr]">
+      <section className={`${cardClass} flex min-w-0 flex-col gap-4 p-4 sm:p-5`}>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-1">
+          <div className="flex items-center gap-3">
+            <span className="h-4 w-4 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+            <h2 className="text-lg font-semibold tabular-nums">
               Live Call · {formatDuration(elapsedSeconds)}
-            </p>
-            <h2 className="font-mono text-sm text-zinc-600 dark:text-zinc-400">
-              {roomName}
             </h2>
           </div>
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="font-mono text-base sm:border-l sm:border-line sm:pl-8">
+            {roomName}
+          </span>
+          <span
+            role="status"
+            className="flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-800"
+          >
+            <WaveIcon className="h-4 w-4" />
+            {agentStateLabels[state] ?? "Connected"}
+          </span>
         </div>
 
-        <div className="flex flex-wrap gap-3 pt-1">
-          <button
-            onClick={toggleMute}
-            className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            {isMicrophoneEnabled ? "Mute Mic" : "Unmute Mic"}
-          </button>
-          <button
-            onClick={() => setCaptionsOn((prev) => !prev)}
-            className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            {captionsOn ? "Captions: On" : "Captions: Off"}
-          </button>
-          <button
-            onClick={onLeave}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-          >
-            Leave Call
-          </button>
-        </div>
+        <Waveform />
 
         {captionsOn && (
-          <div className="mt-1 h-72 overflow-y-auto rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-950">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          <div className="rounded-xl border border-line p-4">
+            <h3 className="mb-3 flex items-center gap-3 text-base font-semibold">
+              <ChatIcon className="h-7 w-7 text-brand" />
               Live Captions
-            </p>
-            {transcriptions.length === 0 ? (
-              <p className="text-zinc-400">
-                Listening… you can interrupt the agent at any time.
-              </p>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {transcriptions.map((t) => {
+            </h3>
+            <div ref={captionsRef} aria-live="polite" className="flex h-64 flex-col gap-3 overflow-y-auto">
+              {transcriptions.length === 0 ? (
+                <p className="text-sm text-muted">
+                  Listening… you can interrupt the agent at any time.
+                </p>
+              ) : (
+                transcriptions.map((t) => {
                   const isCaller =
                     t.participantInfo.identity === localParticipant.identity;
+                  const Avatar = isCaller ? UserIcon : BotIcon;
                   return (
                     <div
                       key={`${t.participantInfo.identity}-${t.streamInfo.id}`}
+                      className={`flex items-center gap-3 ${isCaller ? "flex-row-reverse" : ""}`}
                     >
-                      <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-                        {isCaller ? "You" : "Agent"}:{" "}
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-dark">
+                        <Avatar className="h-6 w-6" />
                       </span>
-                      <span className="text-zinc-600 dark:text-zinc-400">
-                        {t.text}
-                      </span>
+                      <div
+                        className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${isCaller ? "bg-brand-soft" : "bg-slate-100"}`}
+                      >
+                        <p className="text-xs font-semibold text-brand-dark">
+                          {isCaller ? "You" : "Agent"}
+                        </p>
+                        <p className="text-[15px] leading-6">{t.text}</p>
+                      </div>
                     </div>
                   );
-                })}
-                <div ref={captionsEndRef} />
-              </div>
-            )}
+                })
+              )}
+            </div>
           </div>
         )}
-      </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 px-2">
+          <button
+            type="button"
+            onClick={toggleMute}
+            className="flex h-12 items-center gap-3 rounded-full border border-slate-300 px-7 font-semibold transition-colors hover:bg-slate-100"
+          >
+            {isMicrophoneEnabled ? <MicIcon className="h-5 w-5" /> : <MicOffIcon className="h-5 w-5 text-red-600" />}
+            {isMicrophoneEnabled ? "Mute Mic" : "Unmute Mic"}
+          </button>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={captionsOn}
+            onClick={() => setCaptionsOn((prev) => !prev)}
+            className="flex items-center gap-3 rounded-full px-3 py-2 font-semibold"
+          >
+            Captions: {captionsOn ? "On" : "Off"}
+            <span className={`flex h-8 w-14 rounded-full p-1 transition-colors ${captionsOn ? "bg-brand" : "bg-slate-300"}`}>
+              <span className={`h-6 w-6 rounded-full bg-white transition-transform ${captionsOn ? "translate-x-6" : ""}`} />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onLeave}
+            className="flex h-12 items-center gap-3 rounded-full bg-red-600 px-8 font-semibold text-white transition-colors hover:bg-red-700"
+          >
+            <HangUpIcon className="h-6 w-6" />
+            Leave Call
+          </button>
+        </div>
+      </section>
+
+      <section className={`${cardClass} min-w-0 p-6`}>
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-3 text-lg font-semibold">
+            <ToolsIcon className="h-7 w-7 text-muted" />
             Live Tool Activity
           </h2>
-          <span className="text-xs text-zinc-400">
+          <span className="text-muted">
             {toolEvents.length} call{toolEvents.length === 1 ? "" : "s"}
           </span>
         </div>
+
         {toolEvents.length === 0 ? (
-          <p className="text-sm text-zinc-400">
-            Tool calls (identity verification, slot lookup, booking, reschedule,
-            cancel) will appear here in real time.
+          <p className="text-sm leading-6 text-muted">
+            Tool calls (identity verification, slot lookup, booking,
+            reschedule, cancel) will appear here in real time.
           </p>
         ) : (
-          <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto">
-            {toolEvents.map((ev) => (
-              <li
-                key={ev.id}
-                className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-medium">{ev.tool}</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                      ev.status === "succeeded"
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                        : ev.status === "failed"
-                          ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
-                          : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                    }`}
-                  >
-                    {ev.status}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                  {ev.detail}
-                </p>
-              </li>
-            ))}
+          <ul className="max-h-[34rem] overflow-y-auto">
+            {toolEvents.map((ev, index) => {
+              const style = statusStyles[ev.status] ?? statusStyles.running;
+              return (
+                <li key={ev.id} className="relative pb-7 pl-10 last:pb-1">
+                  {index < toolEvents.length - 1 && (
+                    <span className="absolute left-[7px] top-5 h-full w-0.5 bg-line" />
+                  )}
+                  <span className={`absolute left-0 top-2.5 h-4 w-4 rounded-full ${style.dot}`} />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-lg bg-slate-100 px-3 py-1.5 font-mono text-sm font-medium">
+                      {ev.tool}
+                    </span>
+                    <span className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ${style.pill}`}>
+                      <style.Icon className={`h-4 w-4 ${ev.status === "running" ? "motion-safe:animate-spin" : ""}`} />
+                      {ev.status}
+                    </span>
+                  </div>
+                  <p className="mt-2 break-words text-sm text-muted">{ev.detail}</p>
+                </li>
+              );
+            })}
           </ul>
         )}
-      </div>
+      </section>
     </div>
   );
 }
