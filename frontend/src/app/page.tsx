@@ -58,7 +58,7 @@ export default function Home() {
   };
 
   return (
-    <AppShell>
+    <AppShell hideMobileHeader={Boolean(session)}>
       {error && (
         <div
           role="alert"
