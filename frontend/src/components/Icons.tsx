@@ -93,7 +93,7 @@ export const UserIcon = (p: IconProps) => (
 
 export const ToolsIcon = (p: IconProps) => (
   <Icon {...p}>
-    <path d="M14.5 6a4 4 0 0 0 5 5L11 19.5a2.1 2.1 0 0 1-3-3L16.500 8M4 4l3 1 8 8M4 4l1 3 3 3" />
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z" />
   </Icon>
 );
 

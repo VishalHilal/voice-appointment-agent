@@ -87,20 +87,20 @@ export default function Home() {
         />
       ) : (
         <section
-          className={`${cardClass} mx-auto max-w-[720px] px-6 pb-5 pt-6 text-center`}
+          className={`${cardClass} mx-auto max-w-[720px] px-4 pb-5 pt-5 text-center sm:px-6 sm:pt-6`}
         >
-          <div className="mx-auto flex h-48 w-48 items-center justify-center rounded-full bg-brand-soft/50">
-            <div className="flex h-40 w-40 items-center justify-center rounded-full bg-brand-soft">
-              <div className="flex h-32 w-32 items-center justify-center rounded-full bg-brand text-white">
-                <MicIcon className="h-16 w-16" />
+          <div className="mx-auto flex h-36 w-36 items-center justify-center rounded-full bg-brand-soft/50 sm:h-48 sm:w-48">
+            <div className="flex h-30 w-30 items-center justify-center rounded-full bg-brand-soft sm:h-40 sm:w-40">
+              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-brand text-white sm:h-32 sm:w-32">
+                <MicIcon className="h-12 w-12 sm:h-16 sm:w-16" />
               </div>
             </div>
           </div>
 
-          <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h2 className="mt-4 text-balance text-2xl font-bold tracking-tight sm:text-4xl">
             Ready when you are
           </h2>
-          <p className="mx-auto mt-3 max-w-[34rem] text-base leading-7 text-muted sm:text-lg">
+          <p className="mx-auto mt-3 max-w-[34rem] text-pretty text-base leading-7 text-muted sm:text-lg">
             Join a browser voice call to verify your name and phone number,
             check open clinic slots (next 14 days), and book, reschedule, or
             cancel an appointment.
@@ -110,7 +110,7 @@ export default function Home() {
             type="button"
             onClick={joinCall}
             disabled={loading}
-            className="mt-5 inline-flex h-14 w-72 items-center justify-center gap-3 rounded-full bg-brand text-lg font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
+            className="mt-5 inline-flex h-14 w-full max-w-72 items-center justify-center gap-3 rounded-full bg-brand text-lg font-semibold text-white transition duration-150 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/25 active:scale-[0.98] disabled:opacity-60"
           >
             <PhoneIcon className="h-6 w-6" />
             {loading ? "Connecting…" : "Join Call"}
@@ -121,7 +121,7 @@ export default function Home() {
             {actions.map(({ label, Icon }) => (
               <li
                 key={label}
-                className="flex items-center justify-center gap-2 text-sm font-medium sm:gap-3 sm:text-base"
+                className="flex flex-col items-center justify-center gap-1.5 text-sm font-medium sm:flex-row sm:gap-3 sm:text-base"
               >
                 <Icon className="h-6 w-6 text-brand sm:h-7 sm:w-7" />
                 {label}
