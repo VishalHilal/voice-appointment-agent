@@ -10,8 +10,14 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Appointment-Booking Voice Agent",
-  description: "Speak naturally to book, view, reschedule, or cancel appointments.",
+  title: "Clinic Voice Desk",
+  description:
+    "AI voice agent for booking, viewing, rescheduling, and cancelling clinic appointments.",
+  icons: {
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

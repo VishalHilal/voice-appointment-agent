@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 function Pulse({ className }: { className: string }) {
@@ -49,21 +50,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <header className="flex flex-col items-center justify-center gap-3 px-4 pb-5 pt-6 text-center sm:flex-row sm:gap-5 sm:px-6 sm:pb-8 sm:pt-10 sm:text-left">
-        <svg
-          viewBox="0 0 80 64"
-          aria-hidden="true"
-          className="h-10 w-14 shrink-0 stroke-brand sm:h-14 sm:w-20"
-          strokeWidth="6"
-          strokeLinecap="round"
-        >
-          <path d="M5 27v10M17 19v26M29 10v44M41 4v56M53 16v32M65 21v22M76 28v8" />
-        </svg>
+        <Image
+          src="/logo.svg"
+          alt="Clinic Voice Desk logo"
+          width={56}
+          height={56}
+          priority
+          className="h-12 w-12 shrink-0 sm:h-14 sm:w-14"
+        />
         <div className="sm:border-l-2 sm:border-[#8b99b0] sm:pl-5">
           <h1 className="text-balance text-xl font-bold leading-7 tracking-tight sm:text-2xl lg:text-[28px] lg:leading-9">
-            AI Appointment-Booking Voice Agent
+            Clinic Voice Desk
           </h1>
           <p className="mt-1 text-pretty text-sm text-muted sm:text-base">
-            Speak naturally to book, view, reschedule, or cancel appointments.
+            AI voice agent for booking, viewing, rescheduling, and cancelling clinic appointments.
           </p>
         </div>
       </header>
