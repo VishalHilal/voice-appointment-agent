@@ -48,27 +48,27 @@ export function AppShell({ children }: { children: ReactNode }) {
         </svg>
       </div>
 
-      <header className="flex items-center justify-center gap-5 px-6 pb-9 pt-10">
+      <header className="flex flex-col items-center justify-center gap-3 px-4 pb-5 pt-6 text-center sm:flex-row sm:gap-5 sm:px-6 sm:pb-8 sm:pt-10 sm:text-left">
         <svg
           viewBox="0 0 80 64"
           aria-hidden="true"
-          className="h-12 w-16 shrink-0 stroke-brand sm:h-14 sm:w-20"
+          className="h-10 w-14 shrink-0 stroke-brand sm:h-14 sm:w-20"
           strokeWidth="6"
           strokeLinecap="round"
         >
           <path d="M5 27v10M17 19v26M29 10v44M41 4v56M53 16v32M65 21v22M76 28v8" />
         </svg>
-        <div className="border-l-2 border-[#8b99b0] pl-5">
-          <h1 className="text-xl font-bold tracking-tight sm:text-[28px] sm:leading-9">
+        <div className="sm:border-l-2 sm:border-[#8b99b0] sm:pl-5">
+          <h1 className="text-balance text-xl font-bold leading-7 tracking-tight sm:text-2xl lg:text-[28px] lg:leading-9">
             AI Appointment-Booking Voice Agent
           </h1>
-          <p className="mt-1 text-sm text-muted sm:text-[17px]">
+          <p className="mt-1 text-pretty text-sm text-muted sm:text-base">
             Speak naturally to book, view, reschedule, or cancel appointments.
           </p>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1150px] px-4 pb-14 sm:px-6">
+      <main className="mx-auto w-full max-w-[1150px] px-3 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 2xl:max-w-[1280px]">
         {children}
       </main>
     </div>

@@ -96,15 +96,15 @@ export function CallSummaryView({
   const prefEntries = Object.entries(data?.call.preferences ?? {});
 
   return (
-    <section className={`${cardClass} p-5 sm:p-6`}>
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
-        <p className="flex items-center gap-4 text-muted">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
-            <PhoneIcon className="h-6 w-6" />
+    <section className={`${cardClass} p-4 sm:p-6`}>
+      <div className="flex flex-col items-center gap-4 border-b border-line pb-5 text-center md:flex-row md:justify-between md:text-left">
+        <p className="flex items-center gap-3 text-sm text-muted sm:text-base">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 sm:h-14 sm:w-14">
+            <PhoneIcon className="h-5 w-5 sm:h-6 sm:w-6" />
           </span>
           Call Ended · {roomName}
         </p>
-        <h2 className="text-2xl font-bold tracking-tight">
+        <h2 className="min-w-0 break-words text-xl font-bold tracking-tight sm:text-2xl">
           {data?.call.callerName
             ? `Summary for ${data.call.callerName}`
             : "Call Summary"}
@@ -112,7 +112,7 @@ export function CallSummaryView({
         <button
           type="button"
           onClick={onStartNewCall}
-          className="flex h-12 items-center gap-3 rounded-full bg-brand px-7 font-semibold text-white transition-colors hover:bg-brand-dark"
+          className="flex h-12 w-full items-center justify-center gap-3 rounded-full bg-brand px-7 font-semibold text-white transition duration-150 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/25 active:scale-[0.98] md:w-auto"
         >
           <RefreshIcon className="h-5 w-5" />
           Start New Call
@@ -130,8 +130,8 @@ export function CallSummaryView({
       )}
 
       {data && (
-        <div className="grid gap-6 pt-5 md:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-4 md:border-r md:border-line md:pr-6">
+        <div className="grid gap-6 pt-5 lg:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-4 break-words lg:border-r lg:border-line lg:pr-6">
             <div className="rounded-xl border border-line p-5">
               <h3 className="mb-3 flex items-center gap-3 text-lg font-semibold">
                 <FileIcon className="h-7 w-7 text-brand" />
@@ -181,7 +181,7 @@ export function CallSummaryView({
                 </span>
                 <div>
                   <dt className="text-sm font-medium text-muted">Est. Cost:</dt>
-                  <dd className="text-xl font-semibold tabular-nums">
+                  <dd className="text-lg font-semibold tabular-nums xl:text-xl">
                     {data.call.estimatedCostUsd !== null
                       ? `$${data.call.estimatedCostUsd.toFixed(4)} USD`
                       : "Pending"}

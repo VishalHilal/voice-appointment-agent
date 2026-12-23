@@ -64,7 +64,7 @@ function Waveform() {
   });
 
   return (
-    <div aria-hidden="true" className="flex h-28 items-center justify-center gap-[5px] overflow-hidden">
+    <div aria-hidden="true" className="flex h-20 w-full items-center justify-center gap-0.5 overflow-hidden sm:h-28 sm:gap-[5px] [@media(max-height:800px)]:h-20">
       {Array.from({ length: BAR_COUNT }, (_, i) => {
         const envelope = Math.sin((Math.PI * (i + 1)) / (BAR_COUNT + 1));
         const ripple = 0.45 + 0.55 * Math.abs(Math.sin(i * 1.3));
@@ -73,7 +73,7 @@ function Waveform() {
         return (
           <span
             key={i}
-            className="w-1 shrink-0 rounded-full bg-brand transition-[height] duration-75"
+            className="min-w-0 max-w-1 flex-1 rounded-full bg-brand transition-[height] duration-75"
             style={{ height, opacity: 0.2 + envelope * 0.8 }}
           />
         );
@@ -164,7 +164,7 @@ export function CallPanel({
               <ChatIcon className="h-7 w-7 text-brand" />
               Live Captions
             </h3>
-            <div ref={captionsRef} aria-live="polite" className="flex h-64 flex-col gap-3 overflow-y-auto">
+            <div ref={captionsRef} aria-live="polite" className="flex h-[45dvh] max-h-72 min-h-48 flex-col gap-3 overflow-y-auto overscroll-contain [@media(max-height:800px)]:max-h-52">
               {transcriptions.length === 0 ? (
                 <p className="text-sm text-muted">
                   Listening… you can interrupt the agent at any time.
@@ -177,13 +177,13 @@ export function CallPanel({
                   return (
                     <div
                       key={`${t.participantInfo.identity}-${t.streamInfo.id}`}
-                      className={`flex items-center gap-3 ${isCaller ? "flex-row-reverse" : ""}`}
+                      className={`flex animate-enter items-center gap-2 sm:gap-3 ${isCaller ? "flex-row-reverse" : ""}`}
                     >
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-dark">
-                        <Avatar className="h-6 w-6" />
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-dark sm:h-12 sm:w-12">
+                        <Avatar className="h-5 w-5 sm:h-6 sm:w-6" />
                       </span>
                       <div
-                        className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${isCaller ? "bg-brand-soft" : "bg-slate-100"}`}
+                        className={`min-w-0 max-w-[80%] break-words rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 ${isCaller ? "bg-brand-soft" : "bg-slate-100"}`}
                       >
                         <p className="text-xs font-semibold text-brand-dark">
                           {isCaller ? "You" : "Agent"}
@@ -198,11 +198,11 @@ export function CallPanel({
           </div>
         )}
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 px-2">
+        <div className="mt-auto grid grid-cols-2 items-center gap-3 sm:flex sm:justify-between sm:px-2">
           <button
             type="button"
             onClick={toggleMute}
-            className="flex h-12 items-center gap-3 rounded-full border border-slate-300 px-7 font-semibold transition-colors hover:bg-slate-100"
+            className="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-slate-300 px-3 text-sm font-semibold transition duration-150 hover:border-brand hover:bg-brand-soft active:scale-[0.97] sm:gap-3 sm:px-7 sm:text-base"
           >
             {isMicrophoneEnabled ? <MicIcon className="h-5 w-5" /> : <MicOffIcon className="h-5 w-5 text-red-600" />}
             {isMicrophoneEnabled ? "Mute Mic" : "Unmute Mic"}
@@ -213,10 +213,10 @@ export function CallPanel({
             role="switch"
             aria-checked={captionsOn}
             onClick={() => setCaptionsOn((prev) => !prev)}
-            className="flex items-center gap-3 rounded-full px-3 py-2 font-semibold"
+            className="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-1 text-sm font-semibold transition-colors hover:bg-slate-100 sm:gap-3 sm:px-3 sm:text-base"
           >
             Captions: {captionsOn ? "On" : "Off"}
-            <span className={`flex h-8 w-14 rounded-full p-1 transition-colors ${captionsOn ? "bg-brand" : "bg-slate-300"}`}>
+            <span className={`flex h-8 w-14 shrink-0 rounded-full p-1 transition-colors ${captionsOn ? "bg-brand" : "bg-slate-300"}`}>
               <span className={`h-6 w-6 rounded-full bg-white transition-transform ${captionsOn ? "translate-x-6" : ""}`} />
             </span>
           </button>
@@ -224,7 +224,7 @@ export function CallPanel({
           <button
             type="button"
             onClick={onLeave}
-            className="flex h-12 items-center gap-3 rounded-full bg-red-600 px-8 font-semibold text-white transition-colors hover:bg-red-700"
+            className="col-span-2 flex h-12 items-center justify-center gap-3 rounded-full bg-red-600 px-8 font-semibold text-white transition duration-150 hover:bg-red-700 hover:shadow-lg hover:shadow-red-600/25 active:scale-[0.97] sm:col-span-1"
           >
             <HangUpIcon className="h-6 w-6" />
             Leave Call
@@ -232,7 +232,7 @@ export function CallPanel({
         </div>
       </section>
 
-      <section className={`${cardClass} min-w-0 p-6`}>
+      <section className={`${cardClass} min-w-0 p-4 sm:p-6`}>
         <div className="mb-6 flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-3 text-lg font-semibold">
             <ToolsIcon className="h-7 w-7 text-muted" />
@@ -253,7 +253,7 @@ export function CallPanel({
             {toolEvents.map((ev, index) => {
               const style = statusStyles[ev.status] ?? statusStyles.running;
               return (
-                <li key={ev.id} className="relative pb-7 pl-10 last:pb-1">
+                <li key={ev.id} className="relative animate-enter pb-7 pl-8 last:pb-1 sm:pl-10">
                   {index < toolEvents.length - 1 && (
                     <span className="absolute left-[7px] top-5 h-full w-0.5 bg-line" />
                   )}
