@@ -137,21 +137,21 @@ export function CallPanel({
   return (
     <div className="grid gap-4 lg:grid-cols-[1.68fr_1fr]">
       <section className={`${cardClass} flex min-w-0 flex-col gap-4 p-4 sm:p-5`}>
-        <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-1">
-          <div className="flex items-center gap-3">
-            <span className="h-4 w-4 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
-            <h2 className="text-lg font-semibold tabular-nums">
+        <div className="flex items-center justify-between gap-2 px-1 pt-0.5 sm:flex-wrap sm:gap-3 sm:px-2 sm:pt-1">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="h-3 w-3 rounded-full bg-emerald-500 motion-safe:animate-pulse sm:h-4 sm:w-4" />
+            <h2 className="text-base font-semibold tabular-nums sm:text-lg">
               Live Call · {formatDuration(elapsedSeconds)}
             </h2>
           </div>
-          <span className="font-mono text-base sm:border-l sm:border-line sm:pl-8">
+          <span className="hidden font-mono text-base sm:inline sm:border-l sm:border-line sm:pl-8">
             {roomName}
           </span>
           <span
             role="status"
-            className="flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-800"
+            className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
-            <WaveIcon className="h-4 w-4" />
+            <WaveIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             {agentStateLabels[state] ?? "Connected"}
           </span>
         </div>
@@ -164,7 +164,7 @@ export function CallPanel({
               <ChatIcon className="h-7 w-7 text-brand" />
               Live Captions
             </h3>
-            <div ref={captionsRef} aria-live="polite" className="flex h-[45dvh] max-h-72 min-h-48 flex-col gap-3 overflow-y-auto overscroll-contain [@media(max-height:800px)]:max-h-52">
+            <div ref={captionsRef} aria-live="polite" className="flex h-[50dvh] min-h-48 flex-col gap-3 overflow-y-auto overscroll-contain sm:max-h-72 [@media(max-height:800px)]:sm:max-h-52">
               {transcriptions.length === 0 ? (
                 <p className="text-sm text-muted">
                   Listening… you can interrupt the agent at any time.

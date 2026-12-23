@@ -22,7 +22,13 @@ function Plus({ className }: { className: string }) {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  hideMobileHeader = false,
+}: {
+  children: ReactNode;
+  hideMobileHeader?: boolean;
+}) {
   return (
     <div className="relative isolate min-h-screen overflow-hidden">
       {/* Decorative clinic motifs, hidden on small screens */}
@@ -49,20 +55,24 @@ export function AppShell({ children }: { children: ReactNode }) {
         </svg>
       </div>
 
-      <header className="flex flex-col items-center justify-center gap-3 px-4 pb-5 pt-6 text-center sm:flex-row sm:gap-5 sm:px-6 sm:pb-8 sm:pt-10 sm:text-left">
+      <header
+        className={`${
+          hideMobileHeader ? "hidden sm:flex" : "flex"
+        } flex-row items-center justify-center gap-2.5 px-4 py-3 text-left sm:gap-5 sm:px-6 sm:pb-8 sm:pt-10`}
+      >
         <Image
           src="/logo.svg"
           alt="Clinic Voice Desk logo"
           width={56}
           height={56}
           priority
-          className="h-12 w-12 shrink-0 sm:h-14 sm:w-14"
+          className="h-8 w-8 shrink-0 sm:h-14 sm:w-14"
         />
         <div className="sm:border-l-2 sm:border-[#8b99b0] sm:pl-5">
-          <h1 className="text-balance text-xl font-bold leading-7 tracking-tight sm:text-2xl lg:text-[28px] lg:leading-9">
+          <h1 className="text-balance text-base font-bold leading-6 tracking-tight sm:text-2xl lg:text-[28px] lg:leading-9">
             Clinic Voice Desk
           </h1>
-          <p className="mt-1 text-pretty text-sm text-muted sm:text-base">
+          <p className="mt-1 hidden text-pretty text-sm text-muted sm:block sm:text-base">
             AI voice agent for booking, viewing, rescheduling, and cancelling clinic appointments.
           </p>
         </div>
