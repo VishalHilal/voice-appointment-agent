@@ -78,7 +78,7 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1150px] px-3 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 2xl:max-w-[1280px]">
+      <main className={`mx-auto w-full max-w-[1150px] px-3 sm:px-6 2xl:max-w-[1280px] ${hideMobileHeader ? "pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pt-0 sm:pb-[max(2.5rem,env(safe-area-inset-bottom))]" : "pb-[max(2.5rem,env(safe-area-inset-bottom))]"}`}>
         {children}
       </main>
     </div>
