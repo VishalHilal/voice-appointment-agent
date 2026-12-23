@@ -582,35 +582,35 @@ async def entrypoint(ctx: JobContext) -> None:
 
     disconnect_reason = {"status": "completed"}
 
+    async def _finalize_once(reason: str) -> None:
+        if not caller_session.finalized:
+            await asyncio.to_thread(finalize_call, caller_session, status=reason)
+
     @ctx.room.on("participant_disconnected")
     def _on_participant_disconnected(_participant: rtc.RemoteParticipant) -> None:
         disconnect_reason["status"] = "disconnected"
-        asyncio.create_task(
-            asyncio.to_thread(finalize_call, caller_session, status="disconnected")
-        )
+        asyncio.create_task(_finalize_once("disconnected"))
 
-    try:
-        await session.start(
-            agent=AppointmentAgent(room=ctx.room, caller_session=caller_session),
-            room=ctx.room,
-        )
+    @session.on("close")
+    def _on_session_close(_event: Any) -> None:
+        asyncio.create_task(_finalize_once(disconnect_reason["status"]))
 
-        await session.generate_reply(
-            instructions=(
-                "Greet the caller warmly in one short sentence and ask for their full name "
-                "and phone number so you can help with their appointment."
-            )
+    async def _on_shutdown(_reason: str = "") -> None:
+        await _finalize_once(disconnect_reason["status"])
+
+    ctx.add_shutdown_callback(_on_shutdown)
+
+    await session.start(
+        agent=AppointmentAgent(room=ctx.room, caller_session=caller_session),
+        room=ctx.room,
+    )
+
+    await session.generate_reply(
+        instructions=(
+            "Greet the caller warmly in one short sentence and ask for their full name "
+            "and phone number so you can help with their appointment."
         )
-    except Exception:
-        disconnect_reason["status"] = "failed"
-        raise
-    finally:
-        try:
-            await asyncio.to_thread(
-                finalize_call, caller_session, status=disconnect_reason["status"]
-            )
-        except Exception:
-            logger.exception("Failed to finalize call for room %s", ctx.room.name)
+    )
 
 
 if __name__ == "__main__":
