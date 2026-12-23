@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -30,6 +31,7 @@ from app.db import get_db
 from app.models import Call
 from app.parsers import parse_date_query, parse_spoken_phone
 from app.session_state import CallerSession
+from app.summary import finalize_call
 
 # Load backend/.env first, then fall back to root .env if present (keys are never committed).
 _backend_env = Path(__file__).resolve().parents[1] / ".env"
@@ -564,17 +566,51 @@ async def entrypoint(ctx: JobContext) -> None:
         ),
     )
 
-    await session.start(
-        agent=AppointmentAgent(room=ctx.room, caller_session=caller_session),
-        room=ctx.room,
-    )
+    @session.on("conversation_item_added")
+    def _on_conversation_item(event: Any) -> None:
+        try:
+            item = getattr(event, "item", None)
+            role = str(getattr(item, "role", "unknown"))
+            text_content = getattr(item, "text_content", None)
+            if callable(text_content):
+                text = text_content() or ""
+            else:
+                text = str(getattr(item, "content", "") or "")
+            caller_session.append_turn(role, text)
+        except Exception:
+            logger.debug("Could not capture conversation item", exc_info=True)
 
-    await session.generate_reply(
-        instructions=(
-            "Greet the caller warmly in one short sentence and ask for their full name "
-            "and phone number so you can help with their appointment."
+    disconnect_reason = {"status": "completed"}
+
+    @ctx.room.on("participant_disconnected")
+    def _on_participant_disconnected(_participant: rtc.RemoteParticipant) -> None:
+        disconnect_reason["status"] = "disconnected"
+        asyncio.create_task(
+            asyncio.to_thread(finalize_call, caller_session, status="disconnected")
         )
-    )
+
+    try:
+        await session.start(
+            agent=AppointmentAgent(room=ctx.room, caller_session=caller_session),
+            room=ctx.room,
+        )
+
+        await session.generate_reply(
+            instructions=(
+                "Greet the caller warmly in one short sentence and ask for their full name "
+                "and phone number so you can help with their appointment."
+            )
+        )
+    except Exception:
+        disconnect_reason["status"] = "failed"
+        raise
+    finally:
+        try:
+            await asyncio.to_thread(
+                finalize_call, caller_session, status=disconnect_reason["status"]
+            )
+        except Exception:
+            logger.exception("Failed to finalize call for room %s", ctx.room.name)
 
 
 if __name__ == "__main__":
