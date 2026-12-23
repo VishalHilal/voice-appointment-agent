@@ -2,7 +2,7 @@ import json
 import logging
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -43,7 +43,7 @@ async def publish_tool_event(
             "tool": tool,
             "status": status,
             "detail": detail,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
     ).encode("utf-8")
     try:
@@ -99,7 +99,7 @@ class PocAppointmentAgent(Agent):
                 f"Returned {len(slots)} sample slots for '{date_query}'",
             )
             return {"status": "ok", "date_query": date_query, "slots": slots}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 — tool boundary must return error to LLM
             await publish_tool_event(
                 self._room,
                 event_id,
