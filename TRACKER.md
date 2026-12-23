@@ -14,4 +14,4 @@
 | 7 | Next.js API routes (`/api/token`, `/api/calls/[id]`) | 4 | Done | `feat/issue-7-nextjs-api` | Token minting + summary fetch |
 | 8 | Next.js UI (call controls, captions, tool feed, summary) | 4 | Done | `feat/issue-8-nextjs-ui` | LiveKit React components |
 | 9 | Disconnect handling, summary fallback & cost estimator | 5 | Done | `feat/issue-9-resilience` | Resilient call close |
-| 10 | README, clean-clone Docker test & 3–5 min demo recording | 6 | Todo | - | Final submission |
+| 10 | README, clean-clone Docker test & 3–5 min demo recording | 6 | Done | `feat/issue-10-docs-release` | Final submission |
