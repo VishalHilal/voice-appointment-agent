@@ -12,6 +12,6 @@
 | 5 | Booking service (book, list, reschedule, cancel, ownership) | 2 | Done | `feat/issue-5-booking-core` | Atomic transactions + concurrency tests |
 | 6 | Python LiveKit voice agent & blocking tools | 3 | Done | `feat/issue-6-voice-agent` | Session-scoped identity + data events |
 | 7 | Next.js API routes (`/api/token`, `/api/calls/[id]`) | 4 | Done | `feat/issue-7-nextjs-api` | Token minting + summary fetch |
-| 8 | Next.js UI (call controls, captions, tool feed, summary) | 4 | Todo | - | LiveKit React components |
+| 8 | Next.js UI (call controls, captions, tool feed, summary) | 4 | Done | `feat/issue-8-nextjs-ui` | LiveKit React components |
 | 9 | Disconnect handling, summary fallback & cost estimator | 5 | Todo | - | Resilient call close |
 | 10 | README, clean-clone Docker test & 3–5 min demo recording | 6 | Todo | - | Final submission |
