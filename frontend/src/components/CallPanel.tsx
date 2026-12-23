@@ -64,7 +64,7 @@ function Waveform() {
   });
 
   return (
-    <div aria-hidden="true" className="flex h-20 w-full items-center justify-center gap-0.5 overflow-hidden sm:h-28 sm:gap-[5px] [@media(max-height:800px)]:h-20">
+    <div aria-hidden="true" className="flex h-10 w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden sm:h-16 sm:gap-[5px] lg:h-28">
       {Array.from({ length: BAR_COUNT }, (_, i) => {
         const envelope = Math.sin((Math.PI * (i + 1)) / (BAR_COUNT + 1));
         const ripple = 0.45 + 0.55 * Math.abs(Math.sin(i * 1.3));
@@ -135,9 +135,9 @@ export function CallPanel({
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.68fr_1fr]">
-      <section className={`${cardClass} flex min-w-0 flex-col gap-4 p-4 sm:p-5`}>
-        <div className="flex items-center justify-between gap-2 px-1 pt-0.5 sm:flex-wrap sm:gap-3 sm:px-2 sm:pt-1">
+    <div className="grid gap-3 lg:grid-cols-[1.68fr_1fr] lg:gap-4">
+      <section className={`${cardClass} flex h-[calc(100dvh-1.25rem)] min-h-[30rem] min-w-0 flex-col gap-2 overflow-hidden p-3 sm:h-auto sm:min-h-0 sm:gap-4 sm:p-5`}>
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 pt-0.5 sm:gap-3 sm:px-2 sm:pt-1">
           <div className="flex items-center gap-2 sm:gap-3">
             <span className="h-3 w-3 rounded-full bg-emerald-500 motion-safe:animate-pulse sm:h-4 sm:w-4" />
             <h2 className="text-base font-semibold tabular-nums sm:text-lg">
@@ -159,12 +159,12 @@ export function CallPanel({
         <Waveform />
 
         {captionsOn && (
-          <div className="rounded-xl border border-line p-4">
-            <h3 className="mb-3 flex items-center gap-3 text-base font-semibold">
-              <ChatIcon className="h-7 w-7 text-brand" />
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line p-3 sm:flex-none sm:p-4">
+            <h3 className="mb-2 flex shrink-0 items-center gap-2 text-sm font-semibold sm:mb-3 sm:gap-3 sm:text-base">
+              <ChatIcon className="h-5 w-5 text-brand sm:h-7 sm:w-7" />
               Live Captions
             </h3>
-            <div ref={captionsRef} aria-live="polite" className="flex h-[50dvh] min-h-48 flex-col gap-3 overflow-y-auto overscroll-contain sm:max-h-72 [@media(max-height:800px)]:sm:max-h-52">
+            <div ref={captionsRef} aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain sm:h-[min(50dvh,18rem)] sm:flex-none sm:gap-3">
               {transcriptions.length === 0 ? (
                 <p className="text-sm text-muted">
                   Listening… you can interrupt the agent at any time.
@@ -198,7 +198,7 @@ export function CallPanel({
           </div>
         )}
 
-        <div className="mt-auto grid grid-cols-2 items-center gap-3 sm:flex sm:justify-between sm:px-2">
+        <div className="mt-auto grid shrink-0 grid-cols-2 items-center gap-2 pt-1 sm:flex sm:justify-between sm:gap-3 sm:px-2 sm:pt-0">
           <button
             type="button"
             onClick={toggleMute}
@@ -232,8 +232,8 @@ export function CallPanel({
         </div>
       </section>
 
-      <section className={`${cardClass} min-w-0 p-4 sm:p-6`}>
-        <div className="mb-6 flex items-center justify-between gap-3">
+      <section className={`${cardClass} min-w-0 p-3 sm:p-6`}>
+        <div className="mb-3 flex items-center justify-between gap-3 sm:mb-6">
           <h2 className="flex items-center gap-3 text-lg font-semibold">
             <ToolsIcon className="h-7 w-7 text-muted" />
             Live Tool Activity
