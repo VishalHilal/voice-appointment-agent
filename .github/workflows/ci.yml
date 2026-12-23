@@ -55,6 +55,11 @@ jobs:
       - name: Compile check
         run: uv run python -m py_compile app/agent.py
 
+      - name: Run Alembic migrations and seed
+        run: |
+          uv run alembic upgrade head
+          uv run python -m app.seed
+
       - name: Run pytest
         run: uv run pytest
 
