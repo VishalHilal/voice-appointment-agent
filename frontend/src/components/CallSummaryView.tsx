@@ -2,6 +2,19 @@
 
 import { useEffect, useState } from "react";
 
+import { cardClass } from "@/components/AppShell";
+import {
+  CalendarIcon,
+  CheckIcon,
+  ClockIcon,
+  DollarIcon,
+  FileIcon,
+  PhoneIcon,
+  RefreshIcon,
+  StethoscopeIcon,
+  UserIcon,
+} from "@/components/Icons";
+
 type CallSummaryPayload = {
   call: {
     roomName: string;
@@ -24,6 +37,12 @@ type CallSummaryPayload = {
     notes: string | null;
   }>;
 };
+
+function preferenceIcon(key: string) {
+  if (/time|day|date/i.test(key)) return ClockIcon;
+  if (/doctor|provider/i.test(key)) return StethoscopeIcon;
+  return UserIcon;
+}
 
 export function CallSummaryView({
   roomName,
@@ -77,126 +96,146 @@ export function CallSummaryView({
   const prefEntries = Object.entries(data?.call.preferences ?? {});
 
   return (
-    <section className="flex flex-col gap-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-            Call Ended · {roomName}
-          </p>
-          <h2 className="text-xl font-semibold">
-            {data?.call.callerName
-              ? `Summary for ${data.call.callerName}`
-              : "Call Summary"}
-          </h2>
-        </div>
+    <section className={`${cardClass} p-5 sm:p-6`}>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+        <p className="flex items-center gap-4 text-muted">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
+            <PhoneIcon className="h-6 w-6" />
+          </span>
+          Call Ended · {roomName}
+        </p>
+        <h2 className="text-2xl font-bold tracking-tight">
+          {data?.call.callerName
+            ? `Summary for ${data.call.callerName}`
+            : "Call Summary"}
+        </h2>
         <button
+          type="button"
           onClick={onStartNewCall}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="flex h-12 items-center gap-3 rounded-full bg-brand px-7 font-semibold text-white transition-colors hover:bg-brand-dark"
         >
+          <RefreshIcon className="h-5 w-5" />
           Start New Call
         </button>
       </div>
 
       {loading && !data && (
-        <p className="text-sm text-zinc-500">Finalizing call summary…</p>
+        <p role="status" className="pt-5 text-muted">Finalizing call summary…</p>
       )}
 
       {error && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <div role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           {error}
         </div>
       )}
 
       {data && (
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="flex flex-col gap-4">
-            <div>
-              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        <div className="grid gap-6 pt-5 md:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-4 md:border-r md:border-line md:pr-6">
+            <div className="rounded-xl border border-line p-5">
+              <h3 className="mb-3 flex items-center gap-3 text-lg font-semibold">
+                <FileIcon className="h-7 w-7 text-brand" />
                 Summary
               </h3>
-              <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+              <p className="leading-7">
                 {data.call.summary ||
                   "Call closed. Summary will appear once the agent finalizes the session."}
               </p>
             </div>
 
-            <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            <div className="rounded-xl border border-line p-5">
+              <h3 className="mb-3 flex items-center gap-3 text-lg font-semibold">
+                <UserIcon className="h-7 w-7 text-brand" />
                 Caller Preferences
               </h3>
               {prefEntries.length === 0 ? (
-                <p className="text-sm text-zinc-400">No preferences recorded.</p>
+                <p className="text-sm text-muted">No preferences recorded.</p>
               ) : (
-                <div className="flex flex-wrap gap-2">
-                  {prefEntries.map(([key, value]) => (
-                    <span
-                      key={key}
-                      className="rounded-md bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                    >
-                      <span className="font-medium">{key}:</span>{" "}
-                      {String(value)}
-                    </span>
-                  ))}
+                <div className="flex flex-wrap gap-3">
+                  {prefEntries.map(([key, value]) => {
+                    const Icon = preferenceIcon(key);
+                    return (
+                      <span key={key} className="flex items-center gap-2 rounded-full bg-brand-soft px-4 py-2 text-sm">
+                        <Icon className="h-5 w-5 shrink-0 text-brand-dark" />
+                        {key}: {String(value)}
+                      </span>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            <div className="flex items-center gap-6 pt-1 text-sm">
-              <div>
-                <span className="text-xs uppercase tracking-wide text-zinc-500">
-                  Status:{" "}
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div className="flex items-center gap-4 rounded-xl border border-emerald-100 bg-emerald-50 p-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                  <CheckIcon className="h-7 w-7" />
                 </span>
-                <span className="font-medium capitalize">
-                  {data.call.status}
-                </span>
+                <div>
+                  <dt className="text-sm font-medium text-muted">Status:</dt>
+                  <dd className="text-xl font-semibold capitalize text-emerald-700">{data.call.status}</dd>
+                </div>
               </div>
-              <div>
-                <span className="text-xs uppercase tracking-wide text-zinc-500">
-                  Est. Cost:{" "}
+              <div className="flex items-center gap-4 rounded-xl border border-sky-100 bg-sky-50 p-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white">
+                  <DollarIcon className="h-7 w-7" />
                 </span>
-                <span className="font-mono font-medium">
-                  {data.call.estimatedCostUsd !== null
-                    ? `$${data.call.estimatedCostUsd.toFixed(4)} USD`
-                    : "Pending"}
-                </span>
+                <div>
+                  <dt className="text-sm font-medium text-muted">Est. Cost:</dt>
+                  <dd className="text-xl font-semibold tabular-nums">
+                    {data.call.estimatedCostUsd !== null
+                      ? `$${data.call.estimatedCostUsd.toFixed(4)} USD`
+                      : "Pending"}
+                  </dd>
+                </div>
               </div>
-            </div>
+            </dl>
           </div>
 
-          <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-              Active Appointments ({data.appointments.length})
+          <div className="min-w-0">
+            <h3 className="mb-4 flex items-center gap-3 text-lg font-semibold">
+              <CalendarIcon className="h-7 w-7 text-brand" />
+              Appointments ({data.appointments.length})
             </h3>
             {data.appointments.length === 0 ? (
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-muted">
                 No active appointments on file for this caller.
               </p>
             ) : (
-              <ul className="flex flex-col gap-2">
-                {data.appointments.map((appt) => (
-                  <li
-                    key={appt.appointment_id}
-                    className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800"
-                  >
-                    <div className="font-medium">
-                      {new Date(appt.starts_at).toLocaleString(undefined, {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
-                    </div>
-                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                      {appt.provider_name} · {appt.service_type}
-                    </div>
-                    {appt.notes && (
-                      <div className="mt-1 text-xs text-zinc-500">
-                        Notes: {appt.notes}
+              <ul className="flex flex-col gap-3">
+                {data.appointments.map((appt) => {
+                  const start = new Date(appt.starts_at);
+                  return (
+                    <li key={appt.appointment_id} className="flex flex-wrap items-start gap-4 rounded-xl border border-line p-4">
+                      <div className="flex h-[76px] w-[76px] shrink-0 flex-col items-center justify-center rounded-lg bg-brand-soft">
+                        <span className="text-3xl font-bold leading-8">{start.getDate()}</span>
+                        <span className="text-sm font-semibold uppercase">
+                          {start.toLocaleString("en-US", { month: "short" })}
+                        </span>
                       </div>
-                    )}
-                  </li>
-                ))}
+                      <div className="min-w-0 flex-1 pt-2">
+                        <p className="font-semibold">
+                          {start.toLocaleString("en-US", {
+                            weekday: "short",
+                            month: "short",
+                            day: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                          })}
+                        </p>
+                        <p className="mt-1 text-sm text-muted">
+                          {appt.provider_name} · {appt.service_type}
+                        </p>
+                        {appt.notes && (
+                          <p className="mt-1 text-sm text-muted">Notes: {appt.notes}</p>
+                        )}
+                      </div>
+                      <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1.5 text-sm font-semibold capitalize text-emerald-800">
+                        <CheckIcon className="h-4 w-4" />
+                        {appt.status}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
