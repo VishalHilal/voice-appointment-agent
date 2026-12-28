@@ -59,7 +59,7 @@ export function CallSummaryView({
     let cancelled = false;
 
     async function loadSummary() {
-      const maxAttempts = 6;
+      const maxAttempts = 12;
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
           const res = await fetch(`/api/calls/${encodeURIComponent(roomName)}`);
@@ -80,7 +80,7 @@ export function CallSummaryView({
             setError("Could not reach the server to load call summary.");
           }
         }
-        await new Promise((r) => setTimeout(r, 800));
+        await new Promise((r) => setTimeout(r, 700));
       }
       if (!cancelled) {
         setLoading(false);

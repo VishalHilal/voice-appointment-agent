@@ -581,21 +581,26 @@ async def entrypoint(ctx: JobContext) -> None:
             logger.debug("Could not capture conversation item", exc_info=True)
 
     disconnect_reason = {"status": "completed"}
+    call_ended = asyncio.Event()
+    finalize_lock = asyncio.Lock()
 
     async def _finalize_once(reason: str) -> None:
-        if not caller_session.finalized:
-            await asyncio.to_thread(finalize_call, caller_session, status=reason)
+        async with finalize_lock:
+            if not caller_session.finalized:
+                logger.info("Finalizing call room=%s status=%s", ctx.room.name, reason)
+                await asyncio.to_thread(finalize_call, caller_session, status=reason)
 
     @ctx.room.on("participant_disconnected")
     def _on_participant_disconnected(_participant: rtc.RemoteParticipant) -> None:
         disconnect_reason["status"] = "disconnected"
-        asyncio.create_task(_finalize_once("disconnected"))
+        call_ended.set()
 
     @session.on("close")
     def _on_session_close(_event: Any) -> None:
-        asyncio.create_task(_finalize_once(disconnect_reason["status"]))
+        call_ended.set()
 
     async def _on_shutdown(_reason: str = "") -> None:
+        call_ended.set()
         await _finalize_once(disconnect_reason["status"])
 
     ctx.add_shutdown_callback(_on_shutdown)
@@ -611,6 +616,11 @@ async def entrypoint(ctx: JobContext) -> None:
             "and phone number so you can help with their appointment."
         )
     )
+
+    # Keep entrypoint alive until the caller leaves or the session closes,
+    # then await finalization so the summary is guaranteed to flush to PostgreSQL.
+    await call_ended.wait()
+    await _finalize_once(disconnect_reason["status"])
 
 
 if __name__ == "__main__":
