@@ -1,6 +1,8 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+import { NavBar } from "@/components/NavBar";
+
 function Pulse({ className }: { className: string }) {
   return (
     <svg viewBox="0 0 320 100" fill="none" className={className}>
@@ -54,6 +56,8 @@ export function AppShell({
           <path d="M43 24h14v14h14v14H57v14H43V52H29V38h14z" fill="currentColor" />
         </svg>
       </div>
+
+      <NavBar hideOnMobile={hideMobileHeader} />
 
       <header
         className={`${

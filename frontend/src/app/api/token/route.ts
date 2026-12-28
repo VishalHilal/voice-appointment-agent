@@ -1,6 +1,7 @@
 import { AccessToken } from "livekit-server-sdk";
 import { NextResponse } from "next/server";
 
+import { getSessionUser } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 
 export async function POST() {
@@ -15,17 +16,20 @@ export async function POST() {
     );
   }
 
+  const user = await getSessionUser();
   const roomName = `appt-${crypto.randomUUID().slice(0, 8)}`;
-  const participantIdentity = `caller-${crypto.randomUUID().slice(0, 6)}`;
+  const participantIdentity = user
+    ? `user-${user.id.slice(0, 8)}`
+    : `caller-${crypto.randomUUID().slice(0, 6)}`;
 
   const pool = getPool();
   if (pool) {
     try {
       await pool.query(
-        `INSERT INTO calls (id, room_name, status)
-         VALUES ($1, $2, 'active')
+        `INSERT INTO calls (id, room_name, caller_id, user_id, status)
+         VALUES ($1, $2, $3, $4, 'active')
          ON CONFLICT (room_name) DO NOTHING`,
-        [crypto.randomUUID(), roomName],
+        [crypto.randomUUID(), roomName, user?.callerId ?? null, user?.id ?? null],
       );
     } catch (err) {
       console.warn("Could not pre-insert calls row:", err);
@@ -34,7 +38,8 @@ export async function POST() {
 
   const token = new AccessToken(apiKey, apiSecret, {
     identity: participantIdentity,
-    name: "Caller",
+    name: user?.name ?? "Caller",
+    metadata: user ? JSON.stringify({ userId: user.id, callerId: user.callerId }) : undefined,
     ttl: "30m",
   });
 

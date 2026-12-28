@@ -15,3 +15,5 @@
 | 8 | Next.js UI (call controls, captions, tool feed, summary) | 4 | Done | `feat/issue-8-nextjs-ui` | LiveKit React components |
 | 9 | Disconnect handling, summary fallback & cost estimator | 5 | Done | `feat/issue-9-resilience` | Resilient call close |
 | 10 | README, clean-clone Docker test & 3–5 min demo recording | 6 | Done | `feat/issue-10-docs-release` | Final submission |
+| 27 | Auth (Sign Up/In/Out), RBAC & seeded demo accounts (P0) | 7 | Done | `feat/issue-27-auth-rbac` | Email/password + JWT + CALLER/ADMIN |
+| 29 | Manual appointments portal & isolated call history (P1) | 8 | Done | `feat/issue-27-auth-rbac` | `/appointments` + `/history` |

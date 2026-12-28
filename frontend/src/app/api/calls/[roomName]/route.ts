@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 
+import { getSessionUser } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 
 type CallRow = {
   id: string;
   room_name: string;
   caller_id: string | null;
+  user_id: string | null;
   caller_name: string | null;
   status: string;
   started_at: string;
@@ -41,7 +43,7 @@ export async function GET(
 
   try {
     const callRes = await pool.query<CallRow>(
-      `SELECT c.id, c.room_name, c.caller_id, cr.name AS caller_name,
+      `SELECT c.id, c.room_name, c.caller_id, c.user_id, cr.name AS caller_name,
               c.status, c.started_at, c.ended_at, c.summary,
               c.preferences, c.estimated_cost_usd
        FROM calls c
@@ -59,6 +61,15 @@ export async function GET(
     }
 
     const call = callRes.rows[0];
+    if (call.user_id) {
+      const sessionUser = await getSessionUser();
+      if (!sessionUser) {
+        return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+      }
+      if (sessionUser.role !== "ADMIN" && sessionUser.id !== call.user_id) {
+        return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+      }
+    }
     let appointments: AppointmentRow[] = [];
 
     if (call.caller_id) {

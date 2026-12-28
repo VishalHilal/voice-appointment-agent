@@ -52,3 +52,18 @@ Browser (Next.js + LiveKit React)
 - Comprehensive `README.md` (setup, architecture, design decisions, tradeoffs, future improvements).
 - Clean-clone verification via `docker compose up --build` and `pytest`.
 - Record 3–5 minute demo video (booking + rescheduling + live tool feed + summary).
+
+---
+
+## Post-Assessment Mini-Product Enhancements (P0 & P1)
+
+### Phase 7 (P0): Auth, RBAC & Seeded Demo Accounts (Issue #27)
+- Alembic migration adding `users` (`id`, `email`, `password_hash`, `name`, `phone`, `role` in `CALLER | ADMIN`, `caller_id`).
+- Signed HTTP-only JWT session cookies (`AUTH_SECRET` / fallback secret), `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
+- Seeded demo accounts in `app.seed` (`caller@clinic.demo` / `CallerDemo123!`, `admin@clinic.demo` / `AdminDemo123!`) + 1-click demo login buttons on `/login`.
+- Backend RBAC guards (`requireAuth`, `requireAdmin`) and user-scoped `calls` linkage (`calls.user_id`).
+
+### Phase 8 (P1): Manual Booking Portal & Isolated Call History (Issue #29)
+- `GET/POST /api/appointments`, `PATCH/DELETE /api/appointments/[id]`, `GET /api/slots` (enforcing DB unique constraint, 14-day window, and strict `caller_id` ownership).
+- `GET /api/calls` returning only the authenticated caller's isolated call history (or all calls for `ADMIN`).
+- Next.js UI pages: `/login`, `/signup`, `/appointments` (view, manual book, reschedule, cancel), and `/history` (isolated past calls, summaries, preferences, cost).
