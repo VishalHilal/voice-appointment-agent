@@ -157,6 +157,7 @@ def finalize_call(
         call.ended_at = ended_at
         call.summary = summary_text
         call.preferences = dict(state.preferences)
+        call.transcript = list(state.transcript)
         call.estimated_cost_usd = cost
         session.flush()
         state.finalized = True

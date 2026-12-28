@@ -26,7 +26,7 @@ export default function LoginPage() {
       if (!res.ok) {
         throw new Error(data.error || "Sign in failed.");
       }
-      router.push("/appointments");
+      router.push("/");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed.");

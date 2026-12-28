@@ -14,6 +14,7 @@ type CallItem = {
   endedAt: string | null;
   summary: string | null;
   preferences: Record<string, unknown>;
+  transcript: Array<{ role: string; text: string }>;
   estimatedCostUsd: number | null;
   callerName: string | null;
 };
@@ -23,6 +24,7 @@ export default function HistoryPage() {
   const [authChecked, setAuthChecked] = useState(false);
   const [calls, setCalls] = useState<CallItem[]>([]);
   const [adminScopeAll, setAdminScopeAll] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const loadCalls = useCallback(async (allScope: boolean) => {
     const scopeParam = allScope ? "?scope=all" : "";
@@ -146,6 +148,37 @@ export default function HistoryPage() {
                         ))}
                       </div>
                     )}
+
+                    <div className="mt-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedId(expandedId === c.id ? null : c.id)
+                        }
+                        className="text-xs font-semibold text-brand hover:underline"
+                      >
+                        {expandedId === c.id
+                          ? "Hide Transcript"
+                          : `View Transcript (${c.transcript.length} turns)`}
+                      </button>
+
+                      {expandedId === c.id && (
+                        <div className="mt-2.5 flex flex-col gap-2 rounded-xl bg-slate-50 p-3 text-xs">
+                          {c.transcript.length === 0 ? (
+                            <p className="text-muted">No transcript turns captured.</p>
+                          ) : (
+                            c.transcript.map((turn, idx) => (
+                              <div key={`${c.id}-${idx}`}>
+                                <span className="font-semibold capitalize">
+                                  {turn.role === "user" ? "You" : "Agent"}:{" "}
+                                </span>
+                                <span className="text-slate-700">{turn.text}</span>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </li>
                 );
               })}

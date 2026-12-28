@@ -11,6 +11,7 @@ type CallHistoryRow = {
   ended_at: string | null;
   summary: string | null;
   preferences: Record<string, unknown> | null;
+  transcript: Array<{ role: string; text: string }> | null;
   estimated_cost_usd: string | null;
   caller_name: string | null;
 };
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
     const res = wantAll
       ? await pool.query<CallHistoryRow>(
           `SELECT c.id, c.room_name, c.status, c.started_at, c.ended_at,
-                  c.summary, c.preferences, c.estimated_cost_usd,
+                  c.summary, c.preferences, c.transcript, c.estimated_cost_usd,
                   cr.name AS caller_name
            FROM calls c
            LEFT JOIN callers cr ON cr.id = c.caller_id
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
         )
       : await pool.query<CallHistoryRow>(
           `SELECT c.id, c.room_name, c.status, c.started_at, c.ended_at,
-                  c.summary, c.preferences, c.estimated_cost_usd,
+                  c.summary, c.preferences, c.transcript, c.estimated_cost_usd,
                   cr.name AS caller_name
            FROM calls c
            LEFT JOIN callers cr ON cr.id = c.caller_id
@@ -63,6 +64,7 @@ export async function GET(request: Request) {
         endedAt: r.ended_at,
         summary: r.summary,
         preferences: r.preferences ?? {},
+        transcript: r.transcript ?? [],
         estimatedCostUsd: r.estimated_cost_usd ? Number(r.estimated_cost_usd) : null,
         callerName: r.caller_name,
       })),

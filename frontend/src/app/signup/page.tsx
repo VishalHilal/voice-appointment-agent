@@ -29,7 +29,7 @@ export default function SignupPage() {
       if (!res.ok) {
         throw new Error(data.error || "Sign up failed.");
       }
-      router.push("/appointments");
+      router.push("/");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign up failed.");
