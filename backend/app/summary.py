@@ -7,6 +7,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from google import genai
+from google.genai import types
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -94,7 +95,10 @@ def generate_llm_summary(
         f"Transcript:\n{transcript_text}"
     )
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=5000),
+    )
     model = os.getenv("GEMINI_SUMMARY_MODEL", "gemini-2.5-flash")
     response = client.models.generate_content(model=model, contents=prompt)
     text = (response.text or "").strip()
