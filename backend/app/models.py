@@ -41,6 +41,30 @@ class Caller(Base):
 
     appointments: Mapped[list[Appointment]] = relationship(back_populates="caller")
     calls: Mapped[list[Call]] = relationship(back_populates="caller")
+    user: Mapped[User | None] = relationship(back_populates="caller", uselist=False)
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("role IN ('CALLER', 'ADMIN')", name="ck_users_role"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    phone: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    role: Mapped[str] = mapped_column(String(20), nullable=False, default="CALLER")
+    caller_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("callers.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    caller: Mapped[Caller | None] = relationship(back_populates="user")
+    calls: Mapped[list[Call]] = relationship(back_populates="user")
 
 
 class Slot(Base):
@@ -113,6 +137,9 @@ class Call(Base):
     caller_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("callers.id", ondelete="SET NULL"), nullable=True
     )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -125,3 +152,4 @@ class Call(Base):
     estimated_cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(10, 6), nullable=True)
 
     caller: Mapped[Caller | None] = relationship(back_populates="calls")
+    user: Mapped[User | None] = relationship(back_populates="calls")

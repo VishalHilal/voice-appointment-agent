@@ -36,6 +36,18 @@
 | 📅 | **DB-Backed Slot Lookup** | Fetches open 30-minute clinic slots strictly from PostgreSQL (`get_free_slots`)—availability is never guessed or invented by the LLM. |
 | ⚡ | **Live Tool Activity Feed** | Streams every tool call (`running` → `succeeded` / `failed` + latency) to the browser UI in real time over LiveKit data channels. |
 | 📝 | **End-of-Call Summary & Cost** | Generates and persists a call summary, DB-verified active appointments, caller preferences, and an estimated USD call cost—with a deterministic DB fallback if the summary LLM fails. |
+| 🔐 | **Auth, RBAC & User Portal** | Email/password Sign Up & Sign In (HTTP-only signed JWT cookies), `CALLER` / `ADMIN` roles, manual `/appointments` booking/rescheduling/cancelling, and isolated `/history` call logs. |
+
+---
+
+## 👤 Demo Accounts (Seeded Automatically)
+
+Run `python -m app.seed` (or `docker compose up --build`) to seed sample slots and two test accounts, or click **Demo Caller** / **Demo Admin** on `/login`:
+
+| Role | Email | Password | Capabilities |
+| :--- | :--- | :--- | :--- |
+| `CALLER` | `caller@clinic.demo` | `CallerDemo123!` | Voice Desk, own `/appointments` (book/reschedule/cancel), isolated `/history` |
+| `ADMIN` | `admin@clinic.demo` | `AdminDemo123!` | All `CALLER` features + toggle to view all clinic bookings & call logs |
 
 ---
 
