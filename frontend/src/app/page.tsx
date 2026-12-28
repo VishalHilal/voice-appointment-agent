@@ -7,13 +7,8 @@ import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
 import { AppShell, cardClass } from "@/components/AppShell";
 import { CallPanel } from "@/components/CallPanel";
 import { CallSummaryView } from "@/components/CallSummaryView";
-import {
-  BanIcon,
-  CalendarIcon,
-  MicIcon,
-  PhoneIcon,
-  RefreshIcon,
-} from "@/components/Icons";
+import { DeskOverview } from "@/components/DeskOverview";
+import { MicIcon, PhoneIcon } from "@/components/Icons";
 import type { SessionUser } from "@/lib/auth";
 
 type TokenResponse = {
@@ -22,10 +17,10 @@ type TokenResponse = {
   roomName: string;
 };
 
-const actions = [
-  { label: "Book", Icon: CalendarIcon },
-  { label: "Reschedule", Icon: RefreshIcon },
-  { label: "Cancel", Icon: BanIcon },
+const steps = [
+  ["Confirm who you are", "Say your name and phone number. The agent reads them back."],
+  ["Say what you need", "“Book me next Tuesday morning” or “Move my visit to Friday.”"],
+  ["Check and confirm", "The change is saved after you say yes, and summarised after the call."],
 ];
 
 export default function Home() {
@@ -91,7 +86,7 @@ export default function Home() {
       {error && (
         <div
           role="alert"
-          className="mx-auto mb-4 max-w-[720px] rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           {error}
         </div>
@@ -115,52 +110,53 @@ export default function Home() {
           onStartNewCall={() => setEndedRoom(null)}
         />
       ) : (
-        <section
-          className={`${cardClass} mx-auto max-w-[720px] px-6 pb-5 pt-6 text-center`}
-        >
-          <div className="mx-auto flex h-44 w-44 items-center justify-center rounded-full bg-brand-soft/50">
-            <div className="flex h-36 w-36 items-center justify-center rounded-full bg-brand-soft">
-              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-brand text-white">
-                <MicIcon className="h-14 w-14" />
+        <div className="grid items-start gap-5 xl:grid-cols-[1.7fr_1fr]">
+          <section className={`${cardClass} overflow-hidden`}>
+            <div className="flex flex-col items-center gap-6 bg-[#073f46] p-6 text-center text-white sm:flex-row sm:p-8 sm:text-left">
+              <button
+                type="button"
+                onClick={joinCall}
+                disabled={loading}
+                aria-label="Start voice call"
+                className="group relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-brand ring-8 ring-white/10 transition-all duration-200 hover:ring-[14px] active:scale-95 disabled:opacity-60"
+              >
+                <MicIcon className="h-10 w-10 transition-transform group-hover:scale-110" />
+              </button>
+              <div className="min-w-0">
+                <p className="text-sm text-teal-200">Hello, {user.name}</p>
+                <h3 className="mt-1 text-2xl font-bold tracking-tight">
+                  Talk to the clinic assistant
+                </h3>
+                <p className="mt-1 text-sm leading-6 text-teal-50/80">
+                  Book, move or cancel a visit in the next 14 days.
+                </p>
+                <button
+                  type="button"
+                  onClick={joinCall}
+                  disabled={loading}
+                  className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-brand-dark transition duration-150 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.98] disabled:opacity-60"
+                >
+                  <PhoneIcon className="h-4 w-4" />
+                  {loading ? "Connecting…" : "Start voice call"}
+                </button>
               </div>
             </div>
-          </div>
 
-          <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-            Welcome, {user.name}
-          </h2>
-          <p className="mx-auto mt-2 max-w-[34rem] text-sm leading-6 text-muted sm:text-base">
-            Start a voice call to check open clinic slots over the next 14 days
-            and book, reschedule, or cancel your visit.
-          </p>
+            <ol className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+              {steps.map(([title, text], i) => (
+                <li key={title} className="p-5">
+                  <span className="font-mono text-xs font-semibold text-brand-dark">
+                    Step {i + 1}
+                  </span>
+                  <h4 className="mt-1 text-sm font-semibold">{title}</h4>
+                  <p className="mt-1 text-sm leading-6 text-muted">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-          <button
-            type="button"
-            onClick={joinCall}
-            disabled={loading}
-            className="mt-5 inline-flex h-13 w-64 items-center justify-center gap-3 rounded-full bg-brand text-base font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
-          >
-            <PhoneIcon className="h-5 w-5" />
-            {loading ? "Connecting…" : "Join Voice Call"}
-          </button>
-
-          <ul className="mt-6 grid grid-cols-3 divide-x divide-line border-b border-line pb-5">
-            {actions.map(({ label, Icon }) => (
-              <li
-                key={label}
-                className="flex items-center justify-center gap-2 text-sm font-medium text-muted"
-              >
-                <Icon className="h-4 w-4 text-brand" />
-                {label}
-              </li>
-            ))}
-          </ul>
-
-          <p className="pt-4 text-xs text-muted">
-            Your conversation transcript, tool actions, and summary are saved to{" "}
-            <span className="font-semibold text-foreground">Call History</span>.
-          </p>
-        </section>
+          <DeskOverview />
+        </div>
       )}
     </AppShell>
   );

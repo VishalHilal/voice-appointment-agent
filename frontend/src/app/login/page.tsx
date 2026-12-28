@@ -43,10 +43,7 @@ export default function LoginPage() {
   return (
     <AppShell>
       <section className={`${cardClass} mx-auto max-w-md p-6 sm:p-8`}>
-        <h2 className="text-xl font-bold tracking-tight">Sign in</h2>
-        <p className="mt-1 text-sm text-muted">
-          Access your isolated appointments, call history, and voice desk.
-        </p>
+        <h2 className="text-center text-xl font-bold tracking-tight">Sign in</h2>
 
         {error && (
           <div
@@ -65,7 +62,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="Enter your email"
               className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand"
             />
           </label>
@@ -76,7 +73,7 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder="Enter your password"
               className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand"
             />
           </label>
@@ -91,7 +88,7 @@ export default function LoginPage() {
 
         <div className="mt-6 border-t border-line pt-5">
           <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
-            Quick Demo Accounts (Seeded)
+            Demo accounts
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             <button

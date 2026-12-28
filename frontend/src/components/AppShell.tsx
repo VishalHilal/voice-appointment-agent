@@ -6,9 +6,27 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
 import type { SessionUser } from "@/lib/auth";
+import { CalendarIcon, ClockIcon, MicIcon, ToolsIcon } from "@/components/Icons";
 
 export const cardClass =
-  "rounded-2xl border border-line bg-white/95 shadow-[0_8px_30px_rgb(15,23,42,0.04)] backdrop-blur";
+  "rounded-xl border border-line bg-white shadow-[0_1px_2px_rgb(15,23,42,0.05)]";
+
+// Remembered between page changes so the sidebar does not flash on navigation.
+let cachedUser: SessionUser | null = null;
+
+const pages: Record<string, [string, string]> = {
+  "/": ["Voice Desk", "Manage your visit by talking to the clinic assistant"],
+  "/appointments": ["Appointments", "Book, move or cancel a visit"],
+  "/history": ["Call History", "Summaries and transcripts of past calls"],
+  "/admin": ["Admin Portal", "Clinic slots and account activity"],
+};
+
+const icons: Record<string, typeof MicIcon> = {
+  "/": MicIcon,
+  "/appointments": CalendarIcon,
+  "/history": ClockIcon,
+  "/admin": ToolsIcon,
+};
 
 export function AppShell({
   children,
@@ -21,8 +39,10 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [fetchedUser, setFetchedUser] = useState<SessionUser | null>(null);
-  const [authLoaded, setAuthLoaded] = useState(propUser !== undefined);
+  const [fetchedUser, setFetchedUser] = useState<SessionUser | null>(cachedUser);
+  const [authLoaded, setAuthLoaded] = useState(
+    propUser !== undefined || cachedUser !== null,
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const user = propUser !== undefined ? propUser : fetchedUser;
@@ -34,7 +54,8 @@ export function AppShell({
       .then((r) => r.json())
       .then((data: { user?: SessionUser | null }) => {
         if (active) {
-          setFetchedUser(data.user ?? null);
+          cachedUser = data.user ?? null;
+          setFetchedUser(cachedUser);
           setAuthLoaded(true);
         }
       })
@@ -48,6 +69,7 @@ export function AppShell({
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
+    cachedUser = null;
     setFetchedUser(null);
     setMobileMenuOpen(false);
     router.push("/login");
@@ -89,7 +111,7 @@ export function AppShell({
   return (
     <div className="relative flex min-h-screen flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-line bg-white/90 p-5 backdrop-blur lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-line bg-white p-4 lg:flex">
         <div className="flex flex-col gap-6">
           <Link href="/" className="flex items-center gap-3 px-1">
             <Image
@@ -111,16 +133,19 @@ export function AppShell({
           <nav aria-label="Sidebar" className="flex flex-col gap-1">
             {navItems.map((item) => {
               const active = pathname === item.href;
+              const NavIcon = icons[item.href];
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] ${
                     active
-                      ? "bg-brand text-white"
-                      : "text-muted hover:bg-slate-100 hover:text-foreground"
+                      ? "bg-brand-soft text-brand-dark before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand"
+                      : "text-muted hover:bg-slate-100 hover:text-ink"
                   }`}
                 >
+                  <NavIcon className="h-[18px] w-[18px] transition-transform group-hover:scale-110" />
                   {item.label}
                 </Link>
               );
@@ -209,9 +234,15 @@ export function AppShell({
       )}
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-[1060px] flex-1 px-4 py-5 sm:px-6 sm:py-8">
-        {children}
-      </main>
+      <div className="min-w-0 flex-1">
+        <div className="border-b border-line bg-white px-4 py-4 sm:px-8">
+          <h2 className="text-xl font-bold tracking-tight">{pages[pathname]?.[0]}</h2>
+          <p className="text-sm text-muted">{pages[pathname]?.[1]}</p>
+        </div>
+        <main key={pathname} className="w-full max-w-[1280px] animate-enter px-4 py-6 sm:px-8">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
