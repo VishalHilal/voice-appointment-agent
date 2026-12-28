@@ -17,3 +17,5 @@
 | 10 | README, clean-clone Docker test & 3–5 min demo recording | 6 | Done | `feat/issue-10-docs-release` | Final submission |
 | 27 | Auth (Sign Up/In/Out), RBAC & seeded demo accounts (P0) | 7 | Done | `feat/issue-27-auth-rbac` | Email/password + JWT + CALLER/ADMIN |
 | 29 | Manual appointments portal & isolated call history (P1) | 8 | Done | `feat/issue-27-auth-rbac` | `/appointments` + `/history` |
+| 28 | Admin slot-management portal (`/admin`) (P2) | 9 | Done | `feat/issue-28-30-admin-ratelimit-audit` | Create/toggle slots + audit viewer |
+| 30 | API rate limiting & immutable `audit_logs` (P2) | 9 | Done | `feat/issue-28-30-admin-ratelimit-audit` | `429` sliding window + DB audit trail |

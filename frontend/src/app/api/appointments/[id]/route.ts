@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { recordAuditLog } from "@/lib/audit";
 import { requireAuth } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 
@@ -99,6 +100,15 @@ export async function PATCH(
     );
 
     await client.query("COMMIT");
+    await recordAuditLog({
+      request,
+      actorUserId: auth.user.id,
+      actorEmail: auth.user.email,
+      action: "APPOINTMENT_RESCHEDULE",
+      resourceType: "appointment",
+      resourceId: newApptId,
+      details: { previousAppointmentId: appt.id, newSlotId },
+    });
     return NextResponse.json({ appointmentId: newApptId, status: "booked" });
   } catch (err) {
     await client.query("ROLLBACK");
@@ -119,7 +129,7 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   const auth = await requireAuth();
@@ -152,6 +162,14 @@ export async function DELETE(
       "UPDATE appointments SET status = 'cancelled', updated_at = now() WHERE id = $1",
       [appt.id],
     );
+    await recordAuditLog({
+      request,
+      actorUserId: auth.user.id,
+      actorEmail: auth.user.email,
+      action: "APPOINTMENT_CANCEL",
+      resourceType: "appointment",
+      resourceId: appt.id,
+    });
     return NextResponse.json({ ok: true, status: "cancelled" });
   } catch (err) {
     return NextResponse.json(

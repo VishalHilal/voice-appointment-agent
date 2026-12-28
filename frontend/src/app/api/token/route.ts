@@ -3,8 +3,15 @@ import { NextResponse } from "next/server";
 
 import { getSessionUser } from "@/lib/auth";
 import { getPool } from "@/lib/db";
+import { checkRateLimit } from "@/lib/rateLimit";
 
-export async function POST() {
+export async function POST(request: Request) {
+  const limited = checkRateLimit(request, {
+    keyPrefix: "token",
+    limit: 10,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (limited) return limited;
   const apiKey = process.env.LIVEKIT_API_KEY;
   const apiSecret = process.env.LIVEKIT_API_SECRET;
   const serverUrl = process.env.LIVEKIT_URL;
