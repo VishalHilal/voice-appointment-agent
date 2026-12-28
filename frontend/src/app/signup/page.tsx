@@ -41,10 +41,7 @@ export default function SignupPage() {
   return (
     <AppShell>
       <section className={`${cardClass} mx-auto max-w-md p-6 sm:p-8`}>
-        <h2 className="text-xl font-bold tracking-tight">Create an account</h2>
-        <p className="mt-1 text-sm text-muted">
-          Book, reschedule, and track your clinic visits &amp; call summaries.
-        </p>
+        <h2 className="text-center text-xl font-bold tracking-tight">Sign up</h2>
 
         {error && (
           <div
@@ -63,7 +60,7 @@ export default function SignupPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Vishal Hilal"
+              placeholder="Enter your full name"
               className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand"
             />
           </label>
@@ -74,7 +71,7 @@ export default function SignupPage() {
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="9876543210"
+              placeholder="+91 "
               className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand"
             />
           </label>
@@ -85,19 +82,19 @@ export default function SignupPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="Enter your email"
               className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand"
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm font-medium">
-            Password (min 6 chars)
+            Password
             <input
               type="password"
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder="At least 6 characters"
               className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand"
             />
           </label>
