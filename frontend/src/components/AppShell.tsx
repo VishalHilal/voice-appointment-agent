@@ -1,93 +1,217 @@
+"use client";
+
 import Image from "next/image";
-import type { ReactNode } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
 
-import { NavBar } from "@/components/NavBar";
+import type { SessionUser } from "@/lib/auth";
 
-function Pulse({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 320 100" fill="none" className={className}>
-      <path
-        d="M0 60h150l12-28 18 66 26-94 18 74 10-18h86"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function Plus({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 30 30" fill="currentColor" className={className}>
-      <path d="M10 0h10v10h10v10H20v10H10V20H0V10h10z" />
-    </svg>
-  );
-}
+export const cardClass =
+  "rounded-2xl border border-line bg-white/95 shadow-[0_8px_30px_rgb(15,23,42,0.04)] backdrop-blur";
 
 export function AppShell({
   children,
   hideMobileHeader = false,
+  user: propUser,
 }: {
   children: ReactNode;
   hideMobileHeader?: boolean;
+  user?: SessionUser | null;
 }) {
-  return (
-    <div className="relative isolate min-h-screen overflow-hidden">
-      {/* Decorative clinic motifs, hidden on small screens */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden text-[#d9eef2] lg:block"
-      >
-        <Pulse className="absolute left-0 top-12 w-64" />
-        <Plus className="absolute left-24 top-8 w-11" />
-        <Pulse className="absolute right-24 top-10 w-64" />
-        <Plus className="absolute right-10 top-24 w-9" />
-        <svg
-          viewBox="0 0 100 90"
-          fill="none"
-          className="absolute right-24 top-9 w-24"
-        >
-          <path
-            d="M50 84C20 62 6 46 6 29 6 16 16 6 28 6c10 0 18 6 22 14C54 12 62 6 72 6c12 0 22 10 22 23 0 17-14 33-44 55Z"
-            stroke="currentColor"
-            strokeWidth="4"
-            fill="#f5f9fd"
+  const pathname = usePathname();
+  const router = useRouter();
+  const [fetchedUser, setFetchedUser] = useState<SessionUser | null>(null);
+  const [authLoaded, setAuthLoaded] = useState(propUser !== undefined);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const user = propUser !== undefined ? propUser : fetchedUser;
+
+  useEffect(() => {
+    if (propUser !== undefined) return;
+    let active = true;
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((data: { user?: SessionUser | null }) => {
+        if (active) {
+          setFetchedUser(data.user ?? null);
+          setAuthLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (active) setAuthLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [pathname, propUser]);
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setFetchedUser(null);
+    setMobileMenuOpen(false);
+    router.push("/login");
+    router.refresh();
+  };
+
+  const navItems = [
+    { href: "/", label: "Voice Desk" },
+    { href: "/appointments", label: "Appointments" },
+    { href: "/history", label: "Call History" },
+    ...(user?.role === "ADMIN" ? [{ href: "/admin", label: "Admin Portal" }] : []),
+  ];
+
+  // Unauthenticated pages (/login, /signup) get a clean centered layout without sidebar.
+  if (!authLoaded || !user) {
+    return (
+      <div className="relative isolate min-h-screen overflow-hidden px-4 py-8 sm:px-6">
+        <header className="mx-auto mb-6 flex max-w-md items-center justify-center gap-3">
+          <Image
+            src="/logo.svg"
+            alt="Clinic Voice Desk logo"
+            width={44}
+            height={44}
+            priority
+            className="h-11 w-11 shrink-0"
           />
-          <path d="M43 24h14v14h14v14H57v14H43V52H29V38h14z" fill="currentColor" />
-        </svg>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight">Clinic Voice Desk</h1>
+            <p className="text-xs text-muted">
+              AI voice agent for clinic appointments
+            </p>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-4xl">{children}</main>
       </div>
+    );
+  }
 
-      <NavBar hideOnMobile={hideMobileHeader} />
+  return (
+    <div className="relative flex min-h-screen flex-col lg:flex-row">
+      {/* Desktop Sidebar */}
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-line bg-white/90 p-5 backdrop-blur lg:flex">
+        <div className="flex flex-col gap-6">
+          <Link href="/" className="flex items-center gap-3 px-1">
+            <Image
+              src="/logo.svg"
+              alt="Clinic Voice Desk logo"
+              width={40}
+              height={40}
+              priority
+              className="h-10 w-10 shrink-0"
+            />
+            <div>
+              <h1 className="text-base font-bold leading-tight tracking-tight">
+                Clinic Voice Desk
+              </h1>
+              <p className="text-[11px] text-muted">AI Appointment Desk</p>
+            </div>
+          </Link>
 
+          <nav aria-label="Sidebar" className="flex flex-col gap-1">
+            {navItems.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                    active
+                      ? "bg-brand text-white"
+                      : "text-muted hover:bg-slate-100 hover:text-foreground"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="rounded-xl border border-line bg-slate-50/80 p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-sm font-semibold">{user.name}</p>
+            <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-brand-dark border border-line">
+              {user.role}
+            </span>
+          </div>
+          <p className="mt-0.5 truncate text-xs text-muted">{user.email}</p>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="mt-3 w-full rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted hover:text-foreground"
+          >
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile Top Bar & Drawer */}
       <header
         className={`${
-          hideMobileHeader ? "hidden sm:flex" : "flex"
-        } flex-row items-center justify-center gap-2.5 px-4 py-3 text-left sm:gap-5 sm:px-6 sm:pb-8 sm:pt-10`}
+          hideMobileHeader ? "hidden lg:hidden" : "flex lg:hidden"
+        } items-center justify-between border-b border-line bg-white/90 px-4 py-3 backdrop-blur`}
       >
-        <Image
-          src="/logo.svg"
-          alt="Clinic Voice Desk logo"
-          width={56}
-          height={56}
-          priority
-          className="h-8 w-8 shrink-0 sm:h-14 sm:w-14"
-        />
-        <div className="sm:border-l-2 sm:border-[#8b99b0] sm:pl-5">
-          <h1 className="text-balance text-base font-bold leading-6 tracking-tight sm:text-2xl lg:text-[28px] lg:leading-9">
+        <Link href="/" className="flex items-center gap-2.5">
+          <Image
+            src="/logo.svg"
+            alt="Clinic Voice Desk logo"
+            width={32}
+            height={32}
+            priority
+            className="h-8 w-8 shrink-0"
+          />
+          <span className="text-base font-bold tracking-tight">
             Clinic Voice Desk
-          </h1>
-          <p className="mt-1 hidden text-pretty text-sm text-muted sm:block sm:text-base">
-            AI voice agent for booking, viewing, rescheduling, and cancelling clinic appointments.
-          </p>
-        </div>
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold"
+        >
+          {mobileMenuOpen ? "Close" : "Menu"}
+        </button>
       </header>
 
-      <main className={`mx-auto w-full max-w-[1150px] px-3 sm:px-6 2xl:max-w-[1280px] ${hideMobileHeader ? "pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pt-0 sm:pb-[max(2.5rem,env(safe-area-inset-bottom))]" : "pb-[max(2.5rem,env(safe-area-inset-bottom))]"}`}>
+      {mobileMenuOpen && (
+        <div className="border-b border-line bg-white px-4 py-3 lg:hidden">
+          <nav className="flex flex-col gap-1">
+            {navItems.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`rounded-lg px-3 py-2 text-sm font-semibold ${
+                    active ? "bg-brand text-white" : "text-muted hover:bg-slate-100"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs">
+            <span className="font-medium">
+              {user.name} ({user.role})
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-lg border border-line px-2.5 py-1 font-semibold text-muted"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-[1060px] flex-1 px-4 py-5 sm:px-6 sm:py-8">
         {children}
       </main>
     </div>
   );
 }
-
-export const cardClass =
-  "rounded-2xl border border-line bg-white shadow-[0_8px_30px_-12px_rgba(30,64,110,0.16)]";

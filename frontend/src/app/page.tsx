@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
 
 import { AppShell, cardClass } from "@/components/AppShell";
@@ -13,6 +14,7 @@ import {
   PhoneIcon,
   RefreshIcon,
 } from "@/components/Icons";
+import type { SessionUser } from "@/lib/auth";
 
 type TokenResponse = {
   token: string;
@@ -27,10 +29,27 @@ const actions = [
 ];
 
 export default function Home() {
+  const router = useRouter();
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [session, setSession] = useState<TokenResponse | null>(null);
   const [endedRoom, setEndedRoom] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((data: { user?: SessionUser | null }) => {
+        const u = data.user ?? null;
+        setUser(u);
+        setAuthChecked(true);
+        if (!u) {
+          router.replace("/login");
+        }
+      })
+      .catch(() => setAuthChecked(true));
+  }, [router]);
 
   const joinCall = async () => {
     setLoading(true);
@@ -57,8 +76,18 @@ export default function Home() {
     setSession(null);
   };
 
+  if (!authChecked || !user) {
+    return (
+      <AppShell user={null}>
+        <section className={`${cardClass} mx-auto max-w-md p-8 text-center text-sm text-muted`}>
+          Redirecting to sign in…
+        </section>
+      </AppShell>
+    );
+  }
+
   return (
-    <AppShell hideMobileHeader={Boolean(session)}>
+    <AppShell user={user} hideMobileHeader={Boolean(session)}>
       {error && (
         <div
           role="alert"
@@ -87,51 +116,49 @@ export default function Home() {
         />
       ) : (
         <section
-          className={`${cardClass} mx-auto max-w-[720px] px-4 pb-5 pt-5 text-center sm:px-6 sm:pt-6`}
+          className={`${cardClass} mx-auto max-w-[720px] px-6 pb-5 pt-6 text-center`}
         >
-          <div className="mx-auto flex h-36 w-36 items-center justify-center rounded-full bg-brand-soft/50 sm:h-48 sm:w-48">
-            <div className="flex h-30 w-30 items-center justify-center rounded-full bg-brand-soft sm:h-40 sm:w-40">
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-brand text-white sm:h-32 sm:w-32">
-                <MicIcon className="h-12 w-12 sm:h-16 sm:w-16" />
+          <div className="mx-auto flex h-44 w-44 items-center justify-center rounded-full bg-brand-soft/50">
+            <div className="flex h-36 w-36 items-center justify-center rounded-full bg-brand-soft">
+              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-brand text-white">
+                <MicIcon className="h-14 w-14" />
               </div>
             </div>
           </div>
 
-          <h2 className="mt-4 text-balance text-2xl font-bold tracking-tight sm:text-4xl">
-            Ready when you are
+          <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+            Welcome, {user.name}
           </h2>
-          <p className="mx-auto mt-3 max-w-[34rem] text-pretty text-base leading-7 text-muted sm:text-lg">
-            Join a browser voice call to verify your name and phone number,
-            check open clinic slots (next 14 days), and book, reschedule, or
-            cancel an appointment.
+          <p className="mx-auto mt-2 max-w-[34rem] text-sm leading-6 text-muted sm:text-base">
+            Start a voice call to check open clinic slots over the next 14 days
+            and book, reschedule, or cancel your visit.
           </p>
 
           <button
             type="button"
             onClick={joinCall}
             disabled={loading}
-            className="mt-5 inline-flex h-14 w-full max-w-72 items-center justify-center gap-3 rounded-full bg-brand text-lg font-semibold text-white transition duration-150 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/25 active:scale-[0.98] disabled:opacity-60"
+            className="mt-5 inline-flex h-13 w-64 items-center justify-center gap-3 rounded-full bg-brand text-base font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
           >
-            <PhoneIcon className="h-6 w-6" />
-            {loading ? "Connecting…" : "Join Call"}
+            <PhoneIcon className="h-5 w-5" />
+            {loading ? "Connecting…" : "Join Voice Call"}
           </button>
 
-          {/* These describe what the agent can do; they are not buttons. */}
           <ul className="mt-6 grid grid-cols-3 divide-x divide-line border-b border-line pb-5">
             {actions.map(({ label, Icon }) => (
               <li
                 key={label}
-                className="flex flex-col items-center justify-center gap-1.5 text-sm font-medium sm:flex-row sm:gap-3 sm:text-base"
+                className="flex items-center justify-center gap-2 text-sm font-medium text-muted"
               >
-                <Icon className="h-6 w-6 text-brand sm:h-7 sm:w-7" />
+                <Icon className="h-4 w-4 text-brand" />
                 {label}
               </li>
             ))}
           </ul>
 
-          <p className="mt-4 flex items-center justify-center gap-2 text-sm text-muted">
-            <MicIcon className="h-5 w-5 shrink-0" />
-            Your browser will ask for microphone access.
+          <p className="pt-4 text-xs text-muted">
+            Your conversation transcript, tool actions, and summary are saved to{" "}
+            <span className="font-semibold text-foreground">Call History</span>.
           </p>
         </section>
       )}
