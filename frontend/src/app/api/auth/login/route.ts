@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { recordAuditLog } from "@/lib/audit";
 import {
   attachSessionCookie,
   type SessionUser,
@@ -7,6 +8,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { getPool } from "@/lib/db";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 type UserRow = {
   id: string;
@@ -19,6 +21,13 @@ type UserRow = {
 };
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, {
+    keyPrefix: "auth_login",
+    limit: 15,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (limited) return limited;
+
   const pool = getPool();
   if (!pool) {
     return NextResponse.json({ error: "Database not configured." }, { status: 503 });
@@ -64,5 +73,14 @@ export async function POST(request: Request) {
   };
   const res = NextResponse.json({ user });
   attachSessionCookie(res, user);
+  await recordAuditLog({
+    request,
+    actorUserId: user.id,
+    actorEmail: user.email,
+    action: "USER_LOGIN",
+    resourceType: "user",
+    resourceId: user.id,
+    details: { role: user.role },
+  });
   return res;
 }

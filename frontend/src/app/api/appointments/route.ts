@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { recordAuditLog } from "@/lib/audit";
 import { requireAuth } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 
@@ -127,6 +128,15 @@ export async function POST(request: Request) {
     );
 
     await client.query("COMMIT");
+    await recordAuditLog({
+      request,
+      actorUserId: auth.user.id,
+      actorEmail: auth.user.email,
+      action: "APPOINTMENT_BOOK",
+      resourceType: "appointment",
+      resourceId: apptId,
+      details: { slotId },
+    });
     return NextResponse.json({ appointmentId: apptId, status: "booked" }, { status: 201 });
   } catch (err) {
     await client.query("ROLLBACK");

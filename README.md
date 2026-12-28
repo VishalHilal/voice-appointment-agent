@@ -37,6 +37,7 @@
 | ⚡ | **Live Tool Activity Feed** | Streams every tool call (`running` → `succeeded` / `failed` + latency) to the browser UI in real time over LiveKit data channels. |
 | 📝 | **End-of-Call Summary & Cost** | Generates and persists a call summary, DB-verified active appointments, caller preferences, and an estimated USD call cost—with a deterministic DB fallback if the summary LLM fails. |
 | 🔐 | **Auth, RBAC & User Portal** | Email/password Sign Up & Sign In (HTTP-only signed JWT cookies), `CALLER` / `ADMIN` roles, manual `/appointments` booking/rescheduling/cancelling, and isolated `/history` call logs. |
+| 🛠️ | **Admin Portal, Rate Limiting & Audit Logs** | `/admin` slot management (create/enable/disable slots), immutable `audit_logs` for auth & booking mutations, and sliding-window rate limiting (`429`) on `/api/token` & `/api/auth/*`. |
 
 ---
 

@@ -41,6 +41,7 @@ export function NavBar({ hideOnMobile = false }: { hideOnMobile?: boolean }) {
     { href: "/", label: "Voice Desk" },
     { href: "/appointments", label: "Appointments" },
     { href: "/history", label: "History" },
+    ...(user?.role === "ADMIN" ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 
   return (
